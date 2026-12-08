@@ -1,0 +1,281 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* ── Surfaces (elevation stack: floor → panel → card → elevated) ── */
+  --bg-primary: #050509;
+  --bg-panel: #0c0c18;
+  --bg-card: #0f0f1c;
+  --bg-card-hover: #13132a;
+  --bg-elevated: #16162e;
+  --bg-input: #0a0a16;
+
+  /* ── Borders ── */
+  --border: #1c1c2c;
+  --border-bright: #2a2a42;
+
+  /* ── Text (ratios vs --bg-card, measured by scripts/skin-contrast.mjs) ── */
+  --text-primary: #e8e8ed;     /* 15.6:1 */
+  --text-secondary: #9898b0;   /* 6.7:1 */
+  --text-dim: #6868a0;         /* 3.7:1 — UI/label floor (3:1), not body text; was #4a4a66 */
+  --text-ghost: #3a3a60;       /* decorative only, never body text */
+
+  /* ── Accent — brand only (logo + active nav + primary CTA) ── */
+  --amber: #f59e0b;
+  --amber-dim: #78500a;
+
+  /* ── Semantic palette (locked meanings) ── */
+  --semantic-positive: #22c55e;   /* good / healthy */
+  --semantic-negative: #ef4444;   /* bad / sell / error */
+  --semantic-warning: #f97316;    /* elevated — worse than caution, not yet negative */
+  --semantic-caution: #f59e0b;    /* watch / pending — use sparingly */
+  --semantic-info: #60a5fa;       /* informational / neutral */
+
+  /* Lightened semantic tints — for text/labels ON a low-opacity semantic fill
+     (chips, alpha value labels) where the base color is too dark to read. */
+  --semantic-positive-bright: #6ee79f;
+  --semantic-negative-bright: #ff9a9a;
+  --semantic-caution-bright:  #f5c56b;
+
+
+  /* ── Shadows / glows ── */
+  --card-shadow: 0 1px 4px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.04);
+  --card-shadow-hover: 0 6px 20px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.07);
+  --panel-glow: 0 0 0 1px color-mix(in srgb, var(--amber) 8%, transparent);
+  --amber-glow: 0 0 16px color-mix(in srgb, var(--amber) 12%, transparent);
+
+  /* ── Bevel / highlight tokens (absorbs ~105 white rgba literals) ── */
+  --hi1: rgba(255,255,255,0.03);   /* subtle surface sheen */
+  --hi2: rgba(255,255,255,0.10);   /* active chip highlight */
+  --sh1: rgba(0,0,0,0.30);         /* near shadow stop */
+  --sh2: rgba(0,0,0,0.60);         /* deep shadow stop */
+  --logo-backing: #f4f4f2;         /* tile behind third-party site icons: drawn for white pages, so it stays light in every skin */
+
+  /* ── Elevation shadow ramp ── */
+  --shadow-1: 0 1px 4px rgba(0,0,0,0.40);
+  --shadow-2: 0 4px 16px rgba(0,0,0,0.55);
+  --shadow-3: 0 12px 40px rgba(0,0,0,0.70);
+
+  /* ── Radius scale (4 / 6 / 8 / 12px + pill) ── */
+  --radius-sm:   4px;
+  --radius-base: 6px;
+  --radius-md:   8px;
+  --radius-lg:   12px;
+  --radius-card: 10px;   /* card/tile shell — ui/stat-tile, ui/data-table, panel cards */
+  --radius-full: 9999px;
+
+  /* ── Typography ── */
+  --font-sans: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* ── LCD readout tokens (for digit displays, status bars) ── */
+  --lcd:   #a0f0a0;
+  --lcdbg: #0a1a0a;
+
+  /* ── Glow recipe (full box-shadow value; override per skin) ── */
+  --glow: none;
+
+  /* ── Focus ring ── */
+  --focus-ring: 0 0 0 2px var(--amber);
+
+  /* ── Native control scheme (light skins flip to `light` so inputs/selects/
+     scrollbars render in the skin's polarity) ── */
+  --color-scheme: dark;
+
+  /* ── Window chrome and visualizer inks (defaults reference existing tokens). The window and
+     taskbar tokens are part of the skin contract; the player reads --desktop-bg and the
+     --desktop-currents-* / --desktop-vis-* inks. ── */
+  --desktop-bg: var(--bg-primary);
+  --window-bg: var(--bg-primary);
+  --window-border: var(--border);
+  --window-border-active: var(--border-bright);
+  --window-shadow: var(--shadow-2);
+  --window-shadow-active: var(--shadow-3);
+  --titlebar-bg: var(--bg-panel);
+  --titlebar-bg-active: var(--bg-elevated);
+  --titlebar-text: var(--text-dim);
+  --titlebar-text-active: var(--text-primary);
+  --window-control: var(--text-dim);
+  --window-control-hover-bg: var(--hi2);
+  --window-close-hover-bg: var(--semantic-negative);
+  --window-close-hover-text: var(--bg-primary);
+  --taskbar-bg: var(--bg-panel);
+  --taskbar-border: var(--border);
+  --taskbar-text: var(--text-secondary);
+  --taskbar-item-bg: var(--hi1);
+  --taskbar-item-active-bg: var(--bg-elevated);
+  --taskbar-item-active-text: var(--text-primary);
+  --taskbar-indicator: var(--amber);
+  --snap-preview-bg: var(--hi2);
+  --snap-preview-border: var(--border-bright);
+  --desktop-wallpaper: none;
+  --desktop-icon-text: var(--text-primary);
+  --desktop-icon-label-bg: var(--bg-panel);
+  --desktop-icon-selected-bg: var(--bg-elevated);
+  --desktop-icon-selected-text: var(--text-primary);
+  --desktop-icon-glyph: var(--text-secondary);
+  --desktop-icon-label-bg-busy: var(--bg-panel);
+  --desktop-currents-1: var(--semantic-info);
+  --desktop-currents-2: var(--text-secondary);
+  --desktop-currents-3: var(--semantic-positive);
+  --desktop-vis-low: var(--semantic-info);
+  --desktop-vis-mid: var(--semantic-positive);
+  --desktop-vis-high: var(--semantic-caution);
+  --desktop-vis-peak: var(--text-primary);
+}
+
+html { color-scheme: var(--color-scheme); }
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Outfit', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-bright);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-dim);
+}
+
+/* Grid background — finer, more subtle */
+.grid-bg {
+  background-image:
+    linear-gradient(var(--hi1) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hi1) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Animations */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(100%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.animate-slideInRight {
+  animation: slideInRight 0.25s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.4s ease both;
+}
+
+.animate-slideIn {
+  animation: slideIn 0.3s ease both;
+}
+
+.pulse-dot {
+  animation: pulse 2s infinite;
+}
+
+/* Accessibility: users who prefer reduced motion get no motion anywhere — the
+   entry fades/slides, .pulse-dot, Tailwind animate-pulse/animate-spin, and any
+   per-component inline `animation:`.
+   `*` + !important is what makes this skin-proof: inline styles cannot out-rank
+   it, and a skin only ever writes token values — `--glow` is a static box-shadow,
+   never an animation (lib/skins/index.js rejects motion in any token value).
+   Locked by lib/skins/skins.test.js ("reduced-motion guard"). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── BeaconAmp controls (Winamp-style) ──────────────
+   Skin tokens only. Bevels are border colours (hi/sh), not box-shadows: --glow may be `none`,
+   which would void a combined box-shadow list. Inline styles can't reach range thumbs, so the
+   sliders live here. --amp-fill (set inline) paints the filled part of a track. */
+.amp-bevel {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid;
+  border-color: var(--hi2) var(--sh2) var(--sh2) var(--hi2);
+  border-radius: 2px;
+}
+.amp-bevel:hover:not(:disabled) { background: var(--bg-card-hover); }
+.amp-bevel:active:not(:disabled), .amp-bevel[aria-pressed="true"] {
+  border-color: var(--sh2) var(--hi2) var(--hi2) var(--sh2);
+  background: var(--bg-input);
+}
+.amp-bevel:disabled { opacity: 0.45; }
+.amp-bevel:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.amp-sunken {
+  border: 1px solid;
+  border-color: var(--sh2) var(--hi1) var(--hi1) var(--sh2);
+}
+
+.amp-range { -webkit-appearance: none; appearance: none; background: transparent; height: 14px; margin: 0; }
+.amp-range:disabled { opacity: 0.35; }
+.amp-range:focus-visible { outline: none; }
+.amp-range::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 1px;
+  background: var(--amp-fill, var(--lcdbg));
+  border: 1px solid; border-color: var(--sh2) var(--hi1) var(--hi1) var(--sh2);
+}
+.amp-range::-moz-range-track {
+  height: 6px; border-radius: 1px;
+  background: var(--amp-fill, var(--lcdbg));
+  border: 1px solid; border-color: var(--sh2) var(--hi1) var(--hi1) var(--sh2);
+}
+.amp-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 12px; margin-top: -4px; border-radius: 1px;
+  background: var(--bg-elevated);
+  border: 1px solid; border-color: var(--hi2) var(--sh2) var(--sh2) var(--hi2);
+}
+.amp-range::-moz-range-thumb {
+  width: 12px; height: 10px; border-radius: 1px;
+  background: var(--bg-elevated);
+  border: 1px solid; border-color: var(--hi2) var(--sh2) var(--sh2) var(--hi2);
+}
+.amp-range:focus-visible::-webkit-slider-thumb { box-shadow: var(--focus-ring); }
+
+/* Vertical (EQ): the range is laid out top-to-bottom, so the track's thickness is its width. */
+.amp-range-v { writing-mode: vertical-lr; direction: rtl; width: 14px; height: auto; }
+.amp-range-v::-webkit-slider-runnable-track { width: 6px; height: 100%; }
+.amp-range-v::-moz-range-track { width: 6px; height: 100%; }
+.amp-range-v::-webkit-slider-thumb { width: 12px; height: 8px; margin-top: 0; margin-left: -4px; }
+.amp-range-v::-moz-range-thumb { width: 10px; height: 7px; }

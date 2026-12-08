@@ -1,0 +1,46 @@
+{
+  "name": "beaconamp",
+  "version": "1.0.0",
+  "description": "A Winamp-style player for internet radio and your own files, with 20+ live visualizers and 12 skins.",
+  "private": false,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JR-BEI/beaconamp.git"
+  },
+  "scripts": {
+    "skins:manifest": "node scripts/gen-skins-manifest.mjs",
+    "predev": "npm run skins:manifest",
+    "dev": "next dev -H 127.0.0.1 -p 3077",
+    "prebuild": "npm run skins:manifest",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1 -p 3077",
+    "build:static": "npm run skins:manifest && node scripts/build-static.mjs",
+    "pretest": "npm run skins:manifest",
+    "test": "NODE_OPTIONS=--no-experimental-webstorage vitest run && node scripts/skin-contrast.mjs",
+    "check:stations": "node scripts/check-demo-stations.mjs",
+    "scan": "node scripts/scan-personal.mjs",
+    "qa": "node scripts/qa.mjs"
+  },
+  "dependencies": {
+    "@radix-ui/react-slot": "^1.2.4",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "hls.js": "^1.7.4",
+    "next": "^14.2.35",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^3.6.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^7.0.0",
+    "autoprefixer": "^10.4.27",
+    "gifenc": "^1.0.3",
+    "jsdom": "^29.1.1",
+    "playwright": "1.60.0",
+    "pngjs": "^7.0.0",
+    "postcss": "^8.5.22",
+    "tailwindcss": "^3.4.19",
+    "vitest": "^2.1.9"
+  }
+}

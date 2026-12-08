@@ -1,0 +1,9 @@
+// The latest song title the relay saw on a station: ?url=<station url> → { name?, title?, at? }.
+import { nowFor } from '@/lib/beaconamp/server-state';
+
+export const dynamic = 'force-dynamic';
+
+export function GET(request) {
+  const url = new URL(request.url).searchParams.get('url') || '';
+  return Response.json(nowFor(url), { headers: { 'Cache-Control': 'no-store' } });
+}
