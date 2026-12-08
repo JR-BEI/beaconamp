@@ -39,7 +39,7 @@
     "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {
-    "@testing-library/jest-dom": "^7.0.0",
+    "@testing-library/jest-dom": "^8.0.0",
     "autoprefixer": "^10.4.27",
     "gifenc": "^1.0.3",
     "jsdom": "^29.1.1",
