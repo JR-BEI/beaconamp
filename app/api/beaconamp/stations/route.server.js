@@ -1,7 +1,7 @@
 // radio-browser.info station search: ?name= or ?tag= → [{ name, url, codec, bitrate, country,
 // tags, favicon, votes }] (≤ 60, playable codecs only). Tries each mirror (8 s each) and caches a
 // query's answer in memory for 10 minutes.
-import { RB_MIRRORS, stationQuery, normalizeStations } from '@/lib/beaconamp/stations';
+import { shuffledMirrors, stationQuery, normalizeStations } from '@/lib/beaconamp/stations';
 import { refuse } from '@/lib/beaconamp/request-guard';
 
 export const dynamic = 'force-dynamic';
@@ -10,6 +10,8 @@ const UA = 'BeaconAmp/1.0';
 const MIRROR_MS = 8000;
 const TTL_MS = 10 * 60 * 1000;
 const CACHE_CAP = 100;
+// One mirror order per server start, so separate servers spread across the mirrors.
+const MIRRORS = shuffledMirrors();
 
 const g = globalThis;
 g.__beaconampStations ||= new Map(); // query → { at, data }
@@ -26,7 +28,7 @@ export async function GET(request) {
   if (hit && Date.now() - hit.at < TTL_MS) return Response.json(hit.data);
 
   let last = 'no mirror answered';
-  for (const host of RB_MIRRORS) {
+  for (const host of MIRRORS) {
     try {
       const r = await fetch(`https://${host}/json/stations/search?${q}`, {
         headers: { 'User-Agent': UA, Accept: 'application/json' },
