@@ -12,6 +12,8 @@ npm run qa              # optional: both builds in headless Chromium
 npm run qa:mobile       # optional: an emulated iPhone and Pixel
 ```
 
+Every pull request runs the first three of these on GitHub (the `Test` check).
+
 By opening a pull request you agree that your change is licensed under the project's license,
 the [GNU AGPL v3.0 or later](LICENSE).
 
