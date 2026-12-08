@@ -2,7 +2,10 @@
 // Phone checks against the static build (out/, served under /beaconamp), in Playwright's
 // emulated iPhone 15 (WebKit) and Pixel 7 (Chromium):
 //   - the page fits the screen (no sideways scroll) and the controls are big enough to tap
-//   - a tap on the big Play starts the opening station (warn only: network)
+//   - a tap on the big Play starts the opening station with the real visualizer
+//   - every starter station plays, and with the real visualizer (warn only: network). Safari
+//     refuses a CORS redirect without CORS headers, so a station can play in Chrome and still
+//     lose its visualizer in Safari; only a real play in each engine shows that.
 //   - a local file plays with the real visualizer
 //   - background play: when the page hides, playback moves to the plain element and keeps
 //     playing; when it shows again, it moves back to the real visualizer
@@ -76,9 +79,24 @@ for (const run of RUNS) {
 
     await page.tap('[data-amp="big-play"]');
     const st = await page.waitForFunction(() => window.__beaconamp?.state === 'playing', null, { timeout: 15000 }).then(() => true, () => false);
-    if (st) console.log(`PASS  ${run.name}: tapping the big Play starts the station (${JSON.stringify(await amp(page))})`);
-    else warn(`${run.name}: the opening station did not start (${JSON.stringify(await amp(page))}; headless browsers may be refused by the station)`);
+    await page.waitForTimeout(1500);
+    const first = await amp(page);
+    if (st && first.via === 'webaudio' && first.signal === 'live') console.log(`PASS  ${run.name}: tapping the big Play starts the station with the real visualizer (${JSON.stringify(first)})`);
+    else warn(`${run.name}: the opening station ${st ? 'plays without the visualizer' : 'did not start'} (${JSON.stringify(first)}; network? run npm run check:stations)`);
     await page.tap('[data-amp="stop"]');
+
+    const rows = page.locator('[data-amp-playlist] [data-current]');
+    const n = await rows.count();
+    for (let i = 0; i < n; i += 1) {
+      const title = (await rows.nth(i).innerText()).split('\n').find((l) => /[a-z]/i.test(l) && !/^\d+\.?$/.test(l.trim()))?.trim() || `row ${i + 1}`;
+      await rows.nth(i).dblclick();
+      const on = await page.waitForFunction(() => window.__beaconamp?.state === 'playing', null, { timeout: 15000 }).then(() => true, () => false);
+      await page.waitForTimeout(1500);
+      const s = await amp(page);
+      if (on && s.via === 'webaudio' && s.signal === 'live') console.log(`PASS  ${run.name}: station ${title}: real visualizer`);
+      else warn(`${run.name}: station ${title}: ${on ? `plays without the visualizer (via ${s.via})` : 'did not play'}`);
+      await page.tap('[data-amp="stop"]');
+    }
 
     await page.setInputFiles('[data-amp-eject-input]', wav);
     await page.waitForFunction(() => window.__beaconamp?.state === 'playing', null, { timeout: 15000 });

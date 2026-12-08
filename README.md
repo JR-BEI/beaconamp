@@ -33,8 +33,11 @@ The demo on GitHub Pages has no server, so:
 
 - **No song titles** for radio. They come from the stream's ICY metadata, which only the server can read.
 - **Some stations play without a visualizer.** A browser lets a page read a stream's audio only if
-  the station sends CORS headers. The starter stations all do. Stations that don't still play,
-  but the visualizer drifts on its own and the EQ is off.
+  the station sends CORS headers. The starter stations all do (tested in Chrome's and Safari's
+  engines). Stations that don't still play, but the visualizer drifts on its own and the EQ is
+  off.
+- **Some stations won't play at all.** A few networks (SomaFM, for one) refuse streams to a
+  page on another website. The full app plays them through its relay.
 - **HTTPS stations only** in search results (a page on https can't play http streams).
 
 Local files get the full experience in both builds.

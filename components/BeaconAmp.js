@@ -492,7 +492,7 @@ function RadioTab({ s }) {
   return (
     <div className="flex flex-col gap-2 h-full min-h-0">
       <form className="flex gap-2 shrink-0" onSubmit={(e) => { e.preventDefault(); const v = q.trim(); if (v) search({ name: v }); else setView({ mode: 'picks' }); }}>
-        <Input type="text" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search ~50,000 stations by name (jazz, KEXP, SomaFM…)" aria-label="Search stations" className="h-8 text-[12.5px]" />
+        <Input type="text" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search ~50,000 stations by name (jazz, KEXP, FIP…)" aria-label="Search stations" className="h-8 text-[12.5px]" />
         <Bevel type="submit" className="h-8 px-3 text-[11px]">Search</Bevel>
       </form>
       <div data-amp-genres className="flex flex-wrap gap-1 shrink-0">

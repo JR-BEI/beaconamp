@@ -111,10 +111,10 @@ async function check(build, url) {
     await page.keyboard.press('Escape');
     await page.waitForSelector('[data-amp-bigvis]', { state: 'detached' });
 
-    // A station (network): warn only. SomaFM refuses headless browsers (403), so this plays the
-    // first demo station from another network; real browsers play SomaFM fine.
+    // The opening demo station (network, so warn only). Every demo station must play for a page
+    // on another site; `npm run check:stations` checks them all.
     await page.click('[data-amp="stop"]');
-    await page.locator('[data-amp-playlist] [data-current]').filter({ hasNotText: 'SomaFM' }).first().dblclick();
+    await page.locator('[data-amp-playlist] [data-current]').first().dblclick();
     const played = await page.waitForFunction(() => window.__beaconamp?.state === 'playing', null, { timeout: 20000 }).then(() => true, () => false);
     if (!played) warn(`${build}: a demo station did not start within 20 s (network?)`);
     else {
