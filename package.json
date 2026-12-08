@@ -42,7 +42,7 @@
     "@testing-library/jest-dom": "^7.0.0",
     "autoprefixer": "^10.4.27",
     "gifenc": "^1.0.3",
-    "jsdom": "^29.1.1",
+    "jsdom": "^31.0.1",
     "playwright": "1.60.0",
     "pngjs": "^7.0.0",
     "postcss": "^8.5.22",
