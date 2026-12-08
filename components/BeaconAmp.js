@@ -244,7 +244,7 @@ function TopStrip({ s, onBigVis, onEject }) {
 
   return (
     <div className="flex flex-col gap-1.5 shrink-0">
-      <div className="grid gap-2" style={{ gridTemplateColumns: '176px minmax(0, 1fr)' }}>
+      <div data-amp-top className="grid gap-2" style={{ gridTemplateColumns: '176px minmax(0, 1fr)' }}>
         <div className="flex flex-col gap-1 p-2" style={LCD_GLOW}>
           <div className="flex items-center gap-2 font-mono">
             <span data-amp-state={s.state} className="text-[16px] w-4 text-center" style={{ opacity: s.state === 'paused' ? 0.6 : 1 }}>{STATE_GLYPH[s.state]}</span>
@@ -299,7 +299,7 @@ function TopStrip({ s, onBigVis, onEject }) {
           <span aria-hidden="true" className="flex-1 h-[6px]" style={LCD} />
         </div>
       )}
-      <div className="flex items-center gap-1">
+      <div data-amp-transport className="flex items-center gap-1">
         {[
           ['prev', 'Previous (Z)', engine.prev],
           ['play', 'Play (X)', engine.play],

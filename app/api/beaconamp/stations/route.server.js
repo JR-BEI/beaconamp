@@ -2,6 +2,7 @@
 // tags, favicon, votes }] (≤ 60, playable codecs only). Tries each mirror (8 s each) and caches a
 // query's answer in memory for 10 minutes.
 import { RB_MIRRORS, stationQuery, normalizeStations } from '@/lib/beaconamp/stations';
+import { refuse } from '@/lib/beaconamp/request-guard';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +16,8 @@ g.__beaconampStations ||= new Map(); // query → { at, data }
 const cache = g.__beaconampStations;
 
 export async function GET(request) {
+  const denied = refuse(request);
+  if (denied) return denied;
   const sp = new URL(request.url).searchParams;
   const q = stationQuery({ name: sp.get('name'), tag: sp.get('tag') });
   if (!q) return Response.json({ error: 'name or tag required' }, { status: 400 });

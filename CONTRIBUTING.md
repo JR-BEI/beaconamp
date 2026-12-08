@@ -9,7 +9,11 @@ npm test                # unit tests and the skin contrast check must pass
 npm run build           # the full app builds
 npm run build:static    # the static demo builds
 npm run qa              # optional: both builds in headless Chromium
+npm run qa:mobile       # optional: an emulated iPhone and Pixel
 ```
+
+By opening a pull request you agree that your change is licensed under the project's license,
+the [GNU AGPL v3.0 or later](LICENSE).
 
 - Plain JavaScript, no TypeScript.
 - Pure logic goes in `lib/` with a test next to it (`*.test.js`).

@@ -1,3 +1,12 @@
+// Fonts are bundled with the app (no requests to a font CDN).
+import '@fontsource/outfit/300.css';
+import '@fontsource/outfit/400.css';
+import '@fontsource/outfit/500.css';
+import '@fontsource/outfit/600.css';
+import '@fontsource/outfit/700.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/700.css';
 import './globals.css';
 import { bootstrapScript } from '@/lib/skins';
 

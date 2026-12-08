@@ -11,7 +11,7 @@ const SOURCE_URL = String(pkg.repository?.url || '').replace(/^git\+/, '').repla
 export default function Page() {
   useSkin(); // Ctrl+Alt+S cycles the skin
   return (
-    <main className="h-screen flex flex-col items-center gap-2 p-3 overflow-hidden">
+    <main className="min-h-[100dvh] sm:h-screen flex flex-col items-center gap-2 p-2 sm:p-3 sm:overflow-hidden">
       <BeaconAmp />
       <footer className="shrink-0 font-mono text-[10.5px] text-center" style={{ color: 'var(--text-dim)' }}>
         BeaconAmp · {STATIC ? 'demo build (no song titles) · ' : ''}

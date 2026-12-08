@@ -2,7 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
 
 :root {
   /* ── Surfaces (elevation stack: floor → panel → card → elevated) ── */
@@ -279,3 +278,21 @@ body {
 .amp-range-v::-moz-range-track { width: 6px; height: 100%; }
 .amp-range-v::-webkit-slider-thumb { width: 12px; height: 8px; margin-top: 0; margin-left: -4px; }
 .amp-range-v::-moz-range-thumb { width: 10px; height: 7px; }
+
+/* ── Phones: one column, a page that scrolls, controls big enough to tap ─────────────────────
+   The player is laid out for a desktop window; inline styles set its grid and heights, so the
+   overrides need !important. */
+@media (max-width: 640px) {
+  [data-beaconamp] { height: auto !important; }
+  [data-amp-top] { grid-template-columns: minmax(0, 1fr) !important; }
+  [data-amp-transport] { flex-wrap: wrap; row-gap: 6px; }
+  [data-amp-transport] .amp-bevel { min-width: 40px !important; height: 38px !important; font-size: 12px; }
+  [data-amp-transport] .amp-bevel svg { width: 16px; height: 16px; }
+  [data-amp-pl-section] { flex: none !important; height: 62vh; min-height: 340px; }
+  [data-amp-pl-section] [aria-label="Playlist editor source"] { flex-wrap: wrap; }
+  [data-amp-pl-section] .amp-bevel, [data-amp-eq-section] .amp-bevel { min-height: 34px; }
+  [data-amp-playlist] > div { padding-top: 8px !important; padding-bottom: 8px !important; }
+  .amp-range { height: 28px; }
+  .amp-range::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -9px; border-radius: 3px; }
+  .amp-range::-moz-range-thumb { width: 20px; height: 20px; }
+}

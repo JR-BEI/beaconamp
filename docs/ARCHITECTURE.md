@@ -1,6 +1,6 @@
 # BeaconAmp architecture
 
-BeaconAmp is a Next.js 14 app in plain JavaScript. The same tree builds two ways:
+BeaconAmp is a Next.js 16 app (React 19) in plain JavaScript. The same tree builds two ways:
 
 | | Full app (`npm run build && npm start`) | Static demo (`npm run build:static`) |
 |---|---|---|
@@ -58,6 +58,29 @@ it without CORS headers comes out **silent**. It doesn't just lose its analysis.
 HLS stations load hls.js on first use. It feeds the analysed element through a same-origin
 `MediaSource`. If the CDN refuses CORS, the browser's own HLS takes over on the plain element.
 
+### Playing in the background (phones)
+
+Phones suspend an `AudioContext` when the page goes to the background or the screen locks, and
+everything routed through it goes quiet. So on a touch device (`pointer: coarse`) the engine
+hands off. The rules are the pure function `handoffPlan` in `lib/beaconamp/source.js`:
+
+- **Page hidden while radio or a file plays on the graph:** the same source starts on the plain
+  element (at the same position, for a file), and the analysed element pauses.
+- **Page shown again after a handoff:** the engine resumes the `AudioContext`. Only once it is
+  running does the track move back onto the graph, so a context the browser refuses to resume
+  leaves the music playing plain rather than stopping it.
+- **A track that starts while the page is hidden** (the next song, or Play on the lock screen)
+  starts plain (`startsPlain`).
+
+Two details make this work on iOS. The engine sets `navigator.audioSession.type = 'playback'`
+where it exists, so the page's audio counts as media rather than as sound effects. During the
+first tap it also plays a short silent WAV on the plain element. iOS lets an element start
+without a tap only after a tap has started it once, and the handoff happens with no tap.
+
+Media Session (`syncMediaSession`) puts the title, cover and play, pause, next, previous and
+seek controls on the lock screen, whichever element is playing. Desktop browsers keep Web Audio
+running in a background tab, so they never hand off.
+
 YouTube and Spotify links play in the services' own embeds. The player attaches an embed
 controller (`engine.attachEmbed`), and the embed reports its state back
 (`engine.embedEvent`). Neither service exposes its audio, so their visualizer is simulated.
@@ -66,11 +89,28 @@ Preferences live in `localStorage` under `beacon.amp.v1`: the playlist (radio an
 because file handles don't survive a reload), volume, EQ, visualizer kind, favourites and
 layout. The skin is stored under `beacon.skin`.
 
+## Who may call the API (full app)
+
+The server binds to `127.0.0.1`, but binding alone doesn't stop a web page in your browser from
+calling it. Every route starts with `refuse(request)` from `lib/beaconamp/request-guard.js`:
+
+- **The `Host` must be loopback** (`127.0.0.1`, `localhost` or `[::1]`, any port). A
+  DNS-rebinding page reaches the server under its own host name, so it gets 403.
+- **`Sec-Fetch-Site` may not be `cross-site` or `same-site`.** Browsers set this header
+  themselves, and a page can't forge it, so another site can't drive the relay from your browser.
+  A request without the header (curl, a script on your own machine) is allowed: it already
+  runs on the machine.
+
+`next.config.mjs` adds headers to every response of the full build: `nosniff`,
+`Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, a CSP that forbids framing, plugins and
+a foreign `<base>`, a `Permissions-Policy` that turns off camera, microphone, geolocation,
+payment and USB, and `Cross-Origin-Opener-Policy: same-origin`. A static host sets its own
+headers, so the static build doesn't carry these.
+
 ## The relay's safety rules (full app)
 
 The relay fetches any URL a page asks for, so it must not become a way into the machine it runs
-on. The server binds to `127.0.0.1`. `lib/beaconamp/url-guard.js` and
-`lib/beaconamp/upstream.js` enforce the rest:
+on. `lib/beaconamp/url-guard.js` and `lib/beaconamp/upstream.js` enforce these rules:
 
 - Only `http:` and `https:` URLs are accepted.
 - The relay refuses any host that resolves to a non-public address. That covers loopback,

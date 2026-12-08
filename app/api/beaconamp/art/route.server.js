@@ -4,6 +4,7 @@
 // Only the song text leaves this machine; the fetch carries no cookies.
 import { parseSongTitle, normName, searchTerm, pickMatch } from '@/lib/beaconamp/cover-art';
 import { cachedArt, storeArt, artInFlight, takeArtCall } from '@/lib/beaconamp/server-state';
+import { refuse } from '@/lib/beaconamp/request-guard';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -24,6 +25,8 @@ async function lookup(song) {
 }
 
 export async function GET(request) {
+  const denied = refuse(request);
+  if (denied) return denied;
   const q = (new URL(request.url).searchParams.get('q') || '').slice(0, 300);
   const song = parseSongTitle(q);
   if (!song) return json({});

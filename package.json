@@ -3,10 +3,13 @@
   "version": "1.0.0",
   "description": "A Winamp-style player for internet radio and your own files, with 20+ live visualizers and 12 skins.",
   "private": false,
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "repository": {
     "type": "git",
     "url": "https://github.com/JR-BEI/beaconamp.git"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "scripts": {
     "skins:manifest": "node scripts/gen-skins-manifest.mjs",
@@ -20,16 +23,19 @@
     "test": "NODE_OPTIONS=--no-experimental-webstorage vitest run && node scripts/skin-contrast.mjs",
     "check:stations": "node scripts/check-demo-stations.mjs",
     "scan": "node scripts/scan-personal.mjs",
-    "qa": "node scripts/qa.mjs"
+    "qa": "node scripts/qa.mjs",
+    "qa:mobile": "node scripts/qa-mobile.mjs"
   },
   "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/outfit": "^5.3.1",
     "@radix-ui/react-slot": "^1.2.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "hls.js": "^1.7.4",
-    "next": "^14.2.35",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {
@@ -41,6 +47,6 @@
     "pngjs": "^7.0.0",
     "postcss": "^8.5.22",
     "tailwindcss": "^3.4.19",
-    "vitest": "^2.1.9"
+    "vitest": "^5.1.2"
   }
 }

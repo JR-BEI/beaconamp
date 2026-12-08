@@ -1,10 +1,13 @@
 // Titles for YouTube and Spotify links: ?url=<link> → { title }. Only the two oEmbed endpoints in
 // lib/beaconamp/links.js are ever asked (host allowlist), so this can't be pointed anywhere else.
 import { oembedEndpoint } from '@/lib/beaconamp/links';
+import { refuse } from '@/lib/beaconamp/request-guard';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
+  const denied = refuse(request);
+  if (denied) return denied;
   const href = new URL(request.url).searchParams.get('url') || '';
   const target = oembedEndpoint(href);
   if (!target) return Response.json({ error: 'YouTube or Spotify https links only' }, { status: 400 });

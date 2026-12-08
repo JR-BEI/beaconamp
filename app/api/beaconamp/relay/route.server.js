@@ -10,6 +10,7 @@ import { openUpstream } from '@/lib/beaconamp/upstream';
 import { checkUrl } from '@/lib/beaconamp/url-guard';
 import { createIcyDemuxer, decodeTitle } from '@/lib/beaconamp/icy';
 import { recordNow, acquireRelay } from '@/lib/beaconamp/server-state';
+import { refuse } from '@/lib/beaconamp/request-guard';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -20,6 +21,8 @@ const fail = (status, error) => Response.json({ error }, { status, headers: { 'C
 const headerText = (v) => (v ? decodeTitle(Buffer.from(String(v), 'latin1')).trim() : '');
 
 export async function GET(request) {
+  const denied = refuse(request);
+  if (denied) return denied;
   const key = new URL(request.url).searchParams.get('url') || '';
   const pre = checkUrl(key); // answer 400/403 before taking a relay slot
   if (!pre.ok) return fail(pre.code, pre.reason);
