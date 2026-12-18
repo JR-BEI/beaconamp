@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import LiveWallpaper from './LiveWallpaper';
+import VisPicker from './VisPicker';
 import { ANIMATED_KINDS, WALLPAPER_LABELS } from '@/lib/vis/currents';
 import { useAmp, engine } from '@/lib/beaconamp/use-amp';
 import { sizedArt } from '@/lib/beaconamp/cover-art';
@@ -141,6 +142,7 @@ export default function AmpBigVis() {
     <>
       {dock && createPortal(<LiveWallpaper kind={kind} paused={s.bigVisOpen} />, dock)}
       {s.bigVisOpen && <Overlay s={s} />}
+      {s.visPicker && <VisPicker current={kind} />}
     </>
   );
 }

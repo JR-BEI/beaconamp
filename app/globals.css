@@ -246,6 +246,12 @@ body {
   border-color: var(--sh2) var(--hi1) var(--hi1) var(--sh2);
 }
 
+/* A BeaconAmp section's bottom edge: drag to resize. */
+.amp-grip { cursor: ns-resize; touch-action: none; outline: none; }
+.amp-grip > span { width: 28px; height: 3px; border-top: 1px solid var(--border-bright); border-bottom: 1px solid var(--border-bright); opacity: 0.6; }
+.amp-grip:hover > span, .amp-grip:active > span, .amp-grip:focus-visible > span { width: 56px; opacity: 1; }
+.amp-grip:focus-visible { box-shadow: var(--focus-ring); }
+
 .amp-range { -webkit-appearance: none; appearance: none; background: transparent; height: 14px; margin: 0; }
 .amp-range:disabled { opacity: 0.35; }
 .amp-range:focus-visible { outline: none; }
@@ -278,6 +284,18 @@ body {
 .amp-range-v::-moz-range-track { width: 6px; height: 100%; }
 .amp-range-v::-webkit-slider-thumb { width: 12px; height: 8px; margin-top: 0; margin-left: -4px; }
 .amp-range-v::-moz-range-thumb { width: 10px; height: 7px; }
+/* The EQ's: a wider groove and a square knob with a grip line across it. */
+.amp-range-eq { width: 18px; }
+.amp-range-eq::-webkit-slider-runnable-track { width: 8px; border-radius: 4px; }
+.amp-range-eq::-moz-range-track { width: 8px; border-radius: 4px; }
+.amp-range-eq::-webkit-slider-thumb {
+  width: 16px; height: 13px; margin-left: -5px;
+  background: linear-gradient(var(--bg-elevated) 40%, var(--text-primary) 40% 58%, var(--bg-elevated) 58%);
+}
+.amp-range-eq::-moz-range-thumb {
+  width: 14px; height: 11px;
+  background: linear-gradient(var(--bg-elevated) 40%, var(--text-primary) 40% 58%, var(--bg-elevated) 58%);
+}
 
 /* ── Phones: one column, a page that scrolls, controls big enough to tap ─────────────────────
    The player is laid out for a desktop window; inline styles set its grid and heights, so the
@@ -285,6 +303,7 @@ body {
 @media (max-width: 640px) {
   [data-beaconamp] { height: auto !important; }
   [data-amp-top] { grid-template-columns: minmax(0, 1fr) !important; }
+  [data-amp-top] > [data-amp-clutterbar] { flex-direction: row; gap: 4px; }
   [data-amp-transport] { flex-wrap: wrap; row-gap: 6px; }
   [data-amp-transport] .amp-bevel { min-width: 40px !important; height: 38px !important; font-size: 12px; }
   [data-amp-transport] .amp-bevel svg { width: 16px; height: 16px; }

@@ -8,7 +8,7 @@
 // the listener goes away.
 import { openUpstream } from '@/lib/beaconamp/upstream';
 import { checkUrl } from '@/lib/beaconamp/url-guard';
-import { createIcyDemuxer, decodeTitle } from '@/lib/beaconamp/icy';
+import { createIcyDemuxer, decodeTitle, streamInfo } from '@/lib/beaconamp/icy';
 import { recordNow, acquireRelay } from '@/lib/beaconamp/server-state';
 import { refuse } from '@/lib/beaconamp/request-guard';
 
@@ -43,7 +43,8 @@ export async function GET(request) {
   if (!AUDIO_TYPE.test(type)) { finish(); return fail(415, `not audio (${type || 'no content type'})`); }
 
   const name = headerText(res.headers['icy-name']);
-  if (name) recordNow(key, { name });
+  // Bitrate / sample rate / channels for the LCD; {} when the station sends none.
+  recordNow(key, { ...(name ? { name } : {}), info: streamInfo(res.headers) });
   const demux = createIcyDemuxer(res.headers['icy-metaint']);
 
   request.signal?.addEventListener?.('abort', finish, { once: true });

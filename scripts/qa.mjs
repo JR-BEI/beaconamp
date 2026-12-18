@@ -91,7 +91,7 @@ async function check(build, url) {
     ok(a.length > 1000 && a !== b, `${build}: two canvas snapshots 500 ms apart differ`);
 
     for (const id of SKINS) {
-      await page.selectOption('[data-amp-skin]', id);
+      await page.selectOption('select[data-amp-skin]', id);
       await page.waitForFunction((v) => document.documentElement.getAttribute('data-skin') === v, id);
       await sleep(600);
       await page.screenshot({ path: join(OUT, `${build}-skin-${id}.png`) });

@@ -9,8 +9,17 @@ A Winamp-style player for internet radio and your own files, with 20+ live visua
 - Internet radio: ~50,000 stations searchable through radio-browser.info, favourites, HLS.
 - Your own files: drop MP3, AAC, FLAC, WAV, OGG or Opus files, or whole folders. Nothing is uploaded.
 - A real FFT drives the visualizers: Spectrum, Oscilloscope, MilkDrop-style, Warp, Plasma, Fire,
-  Tunnel, a retro raycaster and more, docked or full screen.
-- A 10-band EQ with presets, balance, shuffle and repeat, media keys, and cover art.
+  Tunnel, a retro raycaster, a spectrogram, VU meters and more, docked or full screen. Real
+  MilkDrop presets run through [Butterchurn](https://github.com/jberg/butterchurn) (WebGL). A
+  picker shows every kind as a thumbnail, and the visualizer can auto-cycle.
+- A 10-band EQ with presets (and your own), an optional per-track EQ memory, balance, shuffle
+  and repeat, media keys, and cover art.
+- Bring your own classic `.wsz` skin: drop it on the player. Its colours recolour the player, and
+  if it has the bitmaps, Classic mode draws the main, EQ and playlist windows from them, shaped
+  by its `region.txt`. No skins are bundled.
+- Windowshade, resizable sections, double size (Ctrl+D), jump to a track (J), `.m3u`/`.pls`
+  import and `.m3u` export, a sleep timer, wake to radio, and a pop-out mini player that stays on
+  top (Chromium).
 - YouTube and Spotify links play in their own embeds.
 - 12 skins, switchable live (Ctrl+Alt+S).
 - Works on phones, and keeps playing with the screen locked (see below).
@@ -101,4 +110,10 @@ version as a service others use over a network, you must publish your source und
 license.
 
 BeaconAmp is an independent project and is not affiliated with Winamp. It ships no code, skins,
-bitmaps, fonts or sounds from that player; "Winamp-style" describes the look.
+bitmaps, fonts or sounds from that player; "Winamp-style" describes the look. Classic mode draws
+only a skin file you load yourself.
+
+Third-party code: [Butterchurn](https://github.com/jberg/butterchurn) and its presets (MIT), loaded
+only when you pick MilkDrop Presets. The classic skin sprite map and the `region.txt` rules follow
+[Webamp](https://github.com/captbaritone/webamp) (MIT); its notice is in
+`lib/beaconamp/classic-sprites.js`.

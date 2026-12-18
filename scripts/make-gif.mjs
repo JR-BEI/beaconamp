@@ -44,7 +44,7 @@ await page.waitForTimeout(1200);
 
 // The script: [seconds from start, action].
 const steps = [
-  [2.4, () => page.selectOption('[data-amp-skin]', 'classic-chrome')],
+  [2.4, () => page.selectOption('select[data-amp-skin]', 'classic-chrome')],
   [4.0, () => page.click('[data-amp="big-vis"]')],
   [5.6, () => page.keyboard.press('ArrowRight')],
   [7.0, () => page.keyboard.press('ArrowRight')],

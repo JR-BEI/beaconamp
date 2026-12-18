@@ -17,6 +17,7 @@ build therefore has no routes at all.
 ```
 app/page.js                 the page: <BeaconAmp /> + <AmpBigVis />
 components/BeaconAmp.js     the player UI (controls only)
+components/BeaconAmpClassic*.js   Classic mode: windows drawn from a loaded .wsz's bitmaps
 components/vis/             the visualizer canvas and its renderers
 lib/beaconamp/              engine, playlist, signal, relay helpers, URL guard
 lib/vis/                    visualizer maths (pure)
@@ -153,14 +154,20 @@ tab, or the docked view while the full-size view is open) and the reduced-motion
 Each renderer only draws. A renderer has this shape: `{ res, init(env), frame(env, dt),
 still(env), recolor(env) }`.
 
-There are 20 renderers in three files:
+There are 22 canvas renderers in four files:
 
 - `wallpaper-renderers.js`: Currents, Spectrum, Oscilloscope, MilkDrop, Warp, Plasma, Fire,
   Lissajous and Radial.
 - `wallpaper-scenes.js`: Tunnel, Lava Lamp, Horizon, Ridges, Fireworks and Life.
 - `wallpaper-worlds.js`: Corridor, Flyover, Skyline, Ripples and Vectors.
+- `wallpaper-meters.js`: Spectrogram (a waterfall timed by the wall clock) and VU meters (LOW/HIGH,
+  since the analyser hears a mono mix).
 
-Shuffle rotates through all of them. Their maths lives in `lib/vis/` as pure functions with
+Shuffle rotates through them. One more kind, MilkDrop Presets, is not a canvas renderer:
+`ButterchurnVis.js` runs Butterchurn on WebGL, loaded with a dynamic `import()` the first time it
+is picked. It reads the analyser's output node; for YouTube and Spotify, whose audio the page
+can't read, it hears the engine's synthesized pulse instead. `VisPicker.js` draws each canvas
+kind's still frame as a thumbnail. Their maths lives in `lib/vis/` as pure functions with
 tests.
 
 `components/vis/AmpBigVis.js` hosts both views. The docked view is portalled into an element
@@ -180,3 +187,28 @@ in `app/globals.css`, and every other skin lists only what differs from it.
   against WCAG floors and runs as part of `npm test`.
 - **Startup:** a pre-paint bootstrap script in `app/layout.js` writes the stored skin's tokens
   onto `<html>` before hydration, so a reload never flashes the default skin.
+- **LINK:** on by default, the player's picker sets the whole page's skin. Off, the player wears
+  its own skin as inline tokens on its root, and the page keeps its own.
+
+## Classic `.wsz` skins
+
+A dropped or loaded `.wsz` is read by `lib/beaconamp/wsz.js`, a small zip reader with hard caps on
+the number of entries, each inflated file's size and the total. Nothing is fetched and no skin is bundled.
+
+- **Colours:** `viscolor.txt` and `pledit.txt` become token overrides on top of the skin worn at
+  the time. They are stored in the prefs.
+- **Classic mode:** if the file has the main window's bitmaps, its bytes are kept in IndexedDB
+  (`lib/beaconamp/skin-store.js`) and `components/BeaconAmpClassic.js` draws the main window from
+  them on pixelated canvases. Real buttons and `role="slider"` elements sit on top of the bitmaps,
+  so the controls stay reachable by keyboard. `BeaconAmpClassicWindows.js` does the same for
+  the EQ and playlist windows when the skin has `eqmain`/`pledit` bitmaps.
+- **Shape:** `region.txt` (`lib/beaconamp/region.js`) becomes an SVG `clipPath` on the main and
+  EQ windows, which also stops clicks outside the shape.
+- The sprite coordinates are in `lib/beaconamp/classic-sprites.js`, after Webamp's map (MIT).
+
+## Docking
+
+`lib/beaconamp/dock.js` lets the EQ, playlist and visualizer float and snap beside the main
+section, but only when the player sits in a window frame on a desktop host
+(`[data-shell-desktop]` around `section[data-window-key]`). This app's own page has no such host,
+so every section stays docked; the code is there for an embedding page that provides one.

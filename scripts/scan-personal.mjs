@@ -65,6 +65,9 @@ for (const f of files) {
 }
 
 // 2. History: every commit's author and patch.
+// Commits whose author/committer line is already public and can't be rewritten (main is
+// protected). Only that line is skipped; their message and patch are still scanned.
+const KNOWN_IDENTITY = ['7b8a02952a33394181e41edea6859b667d506aa7'];
 let hasHead = true;
 try { git(['rev-parse', '--verify', '-q', 'HEAD']); } catch { hasHead = false; }
 if (hasHead) {
@@ -76,6 +79,7 @@ if (hasHead) {
     if (m) { file = m[1]; continue; }
     if (line.startsWith('+++ ') || line.startsWith('--- ') || line.startsWith('diff --git')) continue;
     const text = line.startsWith('+') || line.startsWith('-') ? line.slice(1) : line;
+    if (!file && /^(Author|Committer): /.test(line) && KNOWN_IDENTITY.some((h) => h.startsWith(commit))) continue;
     if (file) scanLine(file, `history ${commit} ${file}`, text);
     else for (const p of personal) if (p.re.test(text)) add(`history ${commit}`, `personal pattern /${p.src}/ in the commit message or author`, text);
   }

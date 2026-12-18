@@ -8,14 +8,15 @@
 // The signal. While BeaconAmp plays with a live FFT (radio through the relay or a CORS-friendly
 // stream, or a local file), the audio drives it: energy and kick come from the bass
 // (lib/beaconamp/signal.js audioSignal), Spectrum and Ridges draw the real bands, Oscilloscope the
-// real waveform. Otherwise it runs on the idle signal (lib/vis/vis.js idleSignal): a slow drift
-// plus a fixed IDLE_BPM beat. data-wallpaper-signal on the canvas says which: "audio" | "idle".
+// real waveform. When playback stops, the last audio frame fades to nothing over a second, then
+// the idle signal takes over (lib/vis/vis.js idleSignal): a slow drift plus a fixed IDLE_BPM beat.
+// data-wallpaper-signal on the canvas says which: "audio" | "fade" | "idle".
 //
 // It does not animate (and says so in data-state) when:
 //   still:  prefers-reduced-motion: reduce. It draws one pre-simulated frame and runs no rAF.
 //           The CSS reduced-motion guard can't reach JS, so this component does it itself.
 //   paused: document.hidden, or the `paused` prop (the docked view while the full-size one is open).
-// QA hooks: data-kind (the renderer actually drawing), data-shuffle, data-wallpaper-signal (audio|idle),
+// QA hooks: data-kind (the renderer actually drawing), data-shuffle, data-wallpaper-signal (audio|fade|idle),
 // data-state (running|paused|still), data-frame-ms (rolling mean of script ms per frame, updated
 // about once a second).
 //
@@ -30,12 +31,16 @@ import { audioSignal } from '@/lib/beaconamp/signal';
 import { RENDERERS as BASE_RENDERERS } from './wallpaper-renderers';
 import { SCENE_RENDERERS } from './wallpaper-scenes';
 import { WORLD_RENDERERS } from './wallpaper-worlds';
+import { METER_RENDERERS } from './wallpaper-meters';
+import ButterchurnVis from './ButterchurnVis';
 
-const RENDERERS = { ...BASE_RENDERERS, ...SCENE_RENDERERS, ...WORLD_RENDERERS };
+const RENDERERS = { ...BASE_RENDERERS, ...SCENE_RENDERERS, ...WORLD_RENDERERS, ...METER_RENDERERS };
 
 const TOKENS = ['currents-1', 'currents-2', 'currents-3', 'vis-low', 'vis-mid', 'vis-high', 'vis-peak'];
 const FALLBACK = [160, 200, 255, 1];
 const MAX_DT = 1 / 20;
+// When playback stops, the audio-driven picture fades out over this long before the idle signal takes over.
+const AUDIO_FADE_S = 1;
 
 // Resolve the wallpaper tokens to [r,g,b,a]. getComputedStyle substitutes var() in custom
 // properties; a scratch 2D context normalises whatever colour syntax the skin used.
@@ -58,7 +63,30 @@ function readColors(el) {
 }
 
 // ─── component ───────────────────────────────────────────────────────────────
-export default function LiveWallpaper({ kind, paused }) {
+// A still preview of one kind into a small canvas, for BeaconAmp's visualizer picker.
+// Uses the renderer's own reduced-motion still; colours from `colorRoot` (BeaconAmp's skin).
+// → false when the kind has no 2D renderer (Butterchurn, Shuffle).
+export function drawStillThumb(canvas, kind, colorRoot) {
+  const R = RENDERERS[kind];
+  if (!R || !canvas) return false;
+  const ctx = canvas.getContext('2d');
+  const noise = makeNoise(20261129);
+  const env = {
+    ctx, w: canvas.width, h: canvas.height, t: 0, wall: 0, noise,
+    colors: readColors(colorRoot || document.documentElement),
+    sig: { ...idleSignal(0, noise), energy: 0.62, kick: 0.35 }, beat: makeBeat(),
+  };
+  try { R.init(env); R.still(env); } catch { return false; }
+  return true;
+}
+
+// Butterchurn (real MilkDrop presets, WebGL) is its own component; every other kind draws on this
+// file's 2D canvas.
+export default function LiveWallpaper(props) {
+  return props.kind === 'butterchurn' ? <ButterchurnVis paused={props.paused} /> : <CanvasWallpaper {...props} />;
+}
+
+function CanvasWallpaper({ kind, paused }) {
   const shuffle = kind === 'shuffle';
   const [shuffled, setShuffled] = useState(() => shuffleNext(null, SHUFFLE_KINDS));
   const renderKind = shuffle ? shuffled : kind;
@@ -83,14 +111,16 @@ export default function LiveWallpaper({ kind, paused }) {
     if (!canvas || !R) return undefined;
     const ctx = canvas.getContext('2d');
     const host = canvas.parentElement;
-    const shellRoot = canvas.closest('[data-shell-root]') || document.documentElement;
+    // Inside BeaconAmp's docked visualizer, its own skin colours it; elsewhere the shell's.
+    const shellRoot = canvas.closest('[data-amp-skin]') || canvas.closest('[data-shell-root]') || document.documentElement;
     const mq = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     const env = { ctx, w: 0, h: 0, t: 0, wall: 0, noise: makeNoise(20261129), colors: readColors(shellRoot), sig: null, beat: makeBeat() };
     let idle = idleSignal(0, env.noise);
     let raf = 0, last = 0, state = '', energy = idle.cpu;
     let samples = [], lastReport = 0;
     const aBands = new Float32Array(64), aWave = new Float32Array(256);
-    let aud = null, source = '';
+    let aud = null, source = '', fadeLeft = 0, fading = false;
+    const fBands = new Float32Array(aBands.length), fWave = new Float32Array(aWave.length);
     const setSource = (s) => { if (s !== source) { source = s; canvas.dataset.wallpaperSignal = s; } };
     setSource('idle');
 
@@ -121,6 +151,17 @@ export default function LiveWallpaper({ kind, paused }) {
         ampEngine.wave(aWave.length, aWave);
         aud = audioSignal(aBands, aWave, aud, dt);
         energy = aud.energy;
+        fadeLeft = AUDIO_FADE_S; fading = false;
+      } else if (aud && fadeLeft > 0) {
+        // Playback just stopped: the last frame of audio sinks to nothing instead of cutting out.
+        if (!fading) { fBands.set(aBands); fWave.set(aWave); fading = true; }
+        fadeLeft = Math.max(0, fadeLeft - dt);
+        const k = fadeLeft / AUDIO_FADE_S;
+        for (let i = 0; i < aBands.length; i++) aBands[i] = fBands[i] * k;
+        for (let i = 0; i < aWave.length; i++) aWave[i] = fWave[i] * k;
+        aud = audioSignal(aBands, aWave, aud, dt);
+        energy = aud.energy;
+        if (fadeLeft === 0) { aud = null; fading = false; }
       } else {
         aud = null;
         energy = easeToward(energy, idle.cpu, dt);
@@ -128,8 +169,8 @@ export default function LiveWallpaper({ kind, paused }) {
       stepBeat(env.beat, dt, energy, audioOn ? undefined : IDLE_BPM);
       env.wall += dt;
       idle = idleSignal(env.wall, env.noise);
-      env.sig = audioOn ? { ...idle, energy, kick: aud.kick, bands: aBands, wave: aWave } : sigNow(true);
-      setSource(audioOn ? 'audio' : 'idle');
+      env.sig = aud ? { ...idle, energy, kick: aud.kick, bands: aBands, wave: aWave } : sigNow(true);
+      setSource(audioOn ? 'audio' : aud ? 'fade' : 'idle');
       R.frame(env, dt);
       samples.push(performance.now() - t0);
       if (now - lastReport > 1000) {
@@ -166,6 +207,7 @@ export default function LiveWallpaper({ kind, paused }) {
       if (state !== 'running') drawStill();
     });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-skin', 'style', 'class'] });
+    if (shellRoot !== document.documentElement) mo.observe(shellRoot, { attributes: true, attributeFilter: ['data-amp-skin', 'style'] });
 
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { if (size() && state !== 'running') drawStill(); }) : null;
     ro?.observe(host);
@@ -190,7 +232,7 @@ export default function LiveWallpaper({ kind, paused }) {
       data-live-wallpaper
       data-kind={renderKind}
       data-shuffle={shuffle ? '' : undefined}
-      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', display: 'block' }}
+      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', display: 'block', transition: 'opacity 1s' }}
     />
   );
 }
