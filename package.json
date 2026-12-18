@@ -35,7 +35,7 @@
     "butterchurn-presets": "2.4.7",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "hls.js": "^1.7.4",
+    "hls.js": "^1.7.5",
     "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -45,10 +45,10 @@
     "@testing-library/jest-dom": "^8.0.0",
     "autoprefixer": "^10.4.27",
     "gifenc": "^1.0.3",
-    "jsdom": "^31.0.1",
-    "playwright": "1.60.0",
+    "jsdom": "^31.3.0",
+    "playwright": "1.66.0",
     "pngjs": "^7.0.0",
-    "postcss": "^8.5.22",
+    "postcss": "^8.5.35",
     "tailwindcss": "^3.4.19",
     "vitest": "^5.1.2"
   }
