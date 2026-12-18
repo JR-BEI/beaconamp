@@ -2,7 +2,7 @@
 
 A Winamp-style player for internet radio and your own files, with 20+ live visualizers and 12 skins.
 
-![BeaconAmp playing a file, switching skins and cycling full-size visualizers](docs/beaconamp.gif)
+![BeaconAmp playing a file: the visualizer picker, VU meters, a skin switch, then MilkDrop presets at full size](docs/beaconamp.gif)
 
 **Try it:** https://jr-bei.github.io/beaconamp/ (the static demo; no install)
 

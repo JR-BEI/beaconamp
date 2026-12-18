@@ -24,7 +24,8 @@
     "check:stations": "node scripts/check-demo-stations.mjs",
     "scan": "node scripts/scan-personal.mjs",
     "qa": "node scripts/qa.mjs",
-    "qa:mobile": "node scripts/qa-mobile.mjs"
+    "qa:mobile": "node scripts/qa-mobile.mjs",
+    "make-gif": "node scripts/make-gif.mjs"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.1",
