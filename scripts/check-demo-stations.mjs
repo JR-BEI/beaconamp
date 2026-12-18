@@ -27,6 +27,8 @@ const CANDIDATES = [
   { title: 'FIP Reggae', url: 'https://icecast.radiofrance.fr/fipreggae-midfi.mp3' },
   { title: 'Jazz24', url: 'https://live.wostreaming.net/direct/ppm-jazz24mp3-ibc1' },
   { title: 'Radio Paradise · Rock Mix', url: 'https://stream.radioparadise.com/rock-192' },
+  { title: 'KEXP (AAC; its old MP3 address answers 502)', url: 'https://kexp.streamguys1.com/kexp160.aac' },
+  { title: 'WXPN', url: 'https://wxpn.xpn.org/xpnmp3hi' },
 ];
 
 async function check(st) {
