@@ -8,7 +8,7 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/700.css';
 import './globals.css';
-import { bootstrapScript } from '@/lib/skins';
+import { bootstrapScript } from '../lib/skins';
 
 export const metadata = {
   title: 'BeaconAmp',

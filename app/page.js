@@ -1,10 +1,10 @@
 'use client';
 // The whole page is the player, plus the host for its visualizers (docked and full size).
-import BeaconAmp from '@/components/BeaconAmp';
-import AmpBigVis from '@/components/vis/AmpBigVis';
-import { useSkin } from '@/lib/skins/use-skin';
-import { STATIC } from '@/lib/beaconamp/mode';
-import pkg from '@/package.json';
+import BeaconAmp from '../components/BeaconAmp';
+import AmpBigVis from '../components/vis/AmpBigVis';
+import { useSkin } from '../lib/skins/use-skin';
+import { STATIC } from '../lib/beaconamp/mode';
+import pkg from '../package.json';
 
 const SOURCE_URL = String(pkg.repository?.url || '').replace(/^git\+/, '').replace(/\.git$/, '');
 

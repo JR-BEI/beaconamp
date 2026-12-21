@@ -15,7 +15,7 @@
 // prefers-reduced-motion: one frame, no animation. No WebGL 2: a note instead.
 // QA hooks on the canvas: data-bc-state (loading|running|paused|still|unsupported), data-bc-preset.
 import { useEffect, useRef, useState } from 'react';
-import { useAmp, engine } from '@/lib/beaconamp/use-amp';
+import { useAmp, engine } from '../../lib/beaconamp/use-amp';
 
 const BLEND_S = 2.7;
 const BEAT_WAIT_MS = 2000;

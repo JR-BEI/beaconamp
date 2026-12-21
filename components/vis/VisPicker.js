@@ -6,8 +6,8 @@
 // Click a card to pick it; Esc or the backdrop closes.
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { ANIMATED_KINDS, WALLPAPER_LABELS } from '@/lib/vis/currents';
-import { engine } from '@/lib/beaconamp/use-amp';
+import { ANIMATED_KINDS, WALLPAPER_LABELS } from '../../lib/vis/currents';
+import { engine } from '../../lib/beaconamp/use-amp';
 import { drawStillThumb } from './LiveWallpaper';
 
 const NOTES = { butterchurn: 'Real MilkDrop presets (WebGL)', shuffle: 'A new one every so often' };

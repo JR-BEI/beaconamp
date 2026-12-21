@@ -1,8 +1,8 @@
 // radio-browser.info station search: ?name= or ?tag= → [{ name, url, codec, bitrate, country,
 // tags, favicon, votes }] (≤ 60, playable codecs only). Tries each mirror (8 s each) and caches a
 // query's answer in memory for 10 minutes.
-import { shuffledMirrors, stationQuery, normalizeStations } from '@/lib/beaconamp/stations';
-import { refuse } from '@/lib/beaconamp/request-guard';
+import { shuffledMirrors, stationQuery, normalizeStations } from '../../../../lib/beaconamp/stations';
+import { refuse } from '../../../../lib/beaconamp/request-guard';
 
 export const dynamic = 'force-dynamic';
 

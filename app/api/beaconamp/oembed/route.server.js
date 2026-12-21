@@ -1,7 +1,7 @@
 // Titles for YouTube and Spotify links: ?url=<link> → { title }. Only the two oEmbed endpoints in
 // lib/beaconamp/links.js are ever asked (host allowlist), so this can't be pointed anywhere else.
-import { oembedEndpoint } from '@/lib/beaconamp/links';
-import { refuse } from '@/lib/beaconamp/request-guard';
+import { oembedEndpoint } from '../../../../lib/beaconamp/links';
+import { refuse } from '../../../../lib/beaconamp/request-guard';
 
 export const dynamic = 'force-dynamic';
 

@@ -16,9 +16,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import LiveWallpaper from './LiveWallpaper';
 import VisPicker from './VisPicker';
-import { ANIMATED_KINDS, WALLPAPER_LABELS } from '@/lib/vis/currents';
-import { useAmp, engine } from '@/lib/beaconamp/use-amp';
-import { sizedArt } from '@/lib/beaconamp/cover-art';
+import { ANIMATED_KINDS, WALLPAPER_LABELS } from '../../lib/vis/currents';
+import { useAmp, engine } from '../../lib/beaconamp/use-amp';
+import { sizedArt } from '../../lib/beaconamp/cover-art';
 
 const CAPTION_MS = 2600;
 const KINDS = ANIMATED_KINDS;

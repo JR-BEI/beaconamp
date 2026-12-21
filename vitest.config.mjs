@@ -1,5 +1,4 @@
 import { defineConfig } from 'vitest/config';
-import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig({
   // Automatic JSX runtime → test files don't need to import React.
@@ -15,10 +14,6 @@ export default defineConfig({
     // which is why this needs widening rather than just setting loader.
     include: /\.[jt]sx?$/,
     exclude: [/node_modules/],
-  },
-  resolve: {
-    // mirror jsconfig.json "@/*": ["./*"]
-    alias: { '@': fileURLToPath(new URL('./', import.meta.url)) },
   },
   test: {
     environment: 'jsdom',

@@ -2,9 +2,9 @@
 // Looks the song up on Apple's iTunes Search API (a fixed host, so no SSRF surface) and keeps a
 // cover only when artist and title both match.
 // Only the song text leaves this machine; the fetch carries no cookies.
-import { parseSongTitle, normName, searchTerm, pickMatch } from '@/lib/beaconamp/cover-art';
-import { cachedArt, storeArt, artInFlight, takeArtCall } from '@/lib/beaconamp/server-state';
-import { refuse } from '@/lib/beaconamp/request-guard';
+import { parseSongTitle, normName, searchTerm, pickMatch } from '../../../../lib/beaconamp/cover-art';
+import { cachedArt, storeArt, artInFlight, takeArtCall } from '../../../../lib/beaconamp/server-state';
+import { refuse } from '../../../../lib/beaconamp/request-guard';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

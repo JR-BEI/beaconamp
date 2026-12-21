@@ -7,13 +7,13 @@
 // colours (Winamp drew it with a system font too), so it reads and scrolls like a list.
 // Sprite coordinates and layout are Webamp's (MIT, lib/beaconamp/classic-sprites.js).
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { engine } from '@/lib/beaconamp/use-amp';
-import { drawClassicVis, makeVisTap, cycleClassicVis, visHex, useRegionClip } from '@/components/BeaconAmpClassic';
-import { EQ_BANDS, EQ_MIN, EQ_MAX, EQ_PRESETS } from '@/lib/beaconamp/constants';
+import { engine } from '../lib/beaconamp/use-amp';
+import { drawClassicVis, makeVisTap, cycleClassicVis, visHex, useRegionClip } from './BeaconAmpClassic';
+import { EQ_BANDS, EQ_MIN, EQ_MAX, EQ_PRESETS } from '../lib/beaconamp/constants';
 import {
   SPRITES, EQ_LAYOUT, PL_MENUS, CHAR_W, CHAR_H, glyphAt, bandX, bandFrame, bandThumbY, dbToPercent, percentToDb, eqCurve,
   thumbX, plSize, PL_STEP, PL_MAX_STEPS, PL_TRACK_H, runningTime,
-} from '@/lib/beaconamp/classic-sprites';
+} from '../lib/beaconamp/classic-sprites';
 
 const W = 275;
 const pickerOutline = { outlineColor: 'var(--semantic-positive)' };

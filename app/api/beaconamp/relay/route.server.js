@@ -6,11 +6,11 @@
 // address checked inside the socket's own lookup, ≤ 3 redirects each re-checked, 12 s connect);
 // here: only audio content types are relayed, at most 4 at once, and upstream is torn down when
 // the listener goes away.
-import { openUpstream } from '@/lib/beaconamp/upstream';
-import { checkUrl } from '@/lib/beaconamp/url-guard';
-import { createIcyDemuxer, decodeTitle, streamInfo } from '@/lib/beaconamp/icy';
-import { recordNow, acquireRelay } from '@/lib/beaconamp/server-state';
-import { refuse } from '@/lib/beaconamp/request-guard';
+import { openUpstream } from '../../../../lib/beaconamp/upstream';
+import { checkUrl } from '../../../../lib/beaconamp/url-guard';
+import { createIcyDemuxer, decodeTitle, streamInfo } from '../../../../lib/beaconamp/icy';
+import { recordNow, acquireRelay } from '../../../../lib/beaconamp/server-state';
+import { refuse } from '../../../../lib/beaconamp/request-guard';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

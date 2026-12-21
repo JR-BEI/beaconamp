@@ -4,7 +4,7 @@
 // LiveWallpaper owns the canvas and the loop. With a live FFT they read the real bands
 // (env.sig.bands, env.sig.wave); otherwise the same synthetic spectrum the Spectrum kind uses.
 // Containing-block guard: canvas-context transforms only; never CSS transform/filter.
-import { spectrumTargets, rgbaString } from '@/lib/vis/vis';
+import { spectrumTargets, rgbaString } from '../../lib/vis/vis';
 import { simulate, tempo, kickOf } from './wallpaper-renderers';
 
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);

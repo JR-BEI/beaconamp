@@ -2,15 +2,15 @@
 // (voxel terrain), Skyline, Ripples, Vectors. Same contract as ./wallpaper-renderers.js (see its
 // header for env and the renderer shape). Maths lives in lib/vis/vis-worlds.js.
 // Canvas-context transforms only; never CSS transform/filter.
-import { rgbaString, mixColor, paletteAt, spectrumTargets, makeSpectrum, stepSpectrum } from '@/lib/vis/vis';
-import { indicesToPixels, isWarm } from '@/lib/vis/vis-modes';
-import { rampPalette } from '@/lib/vis/vis-scenes';
+import { rgbaString, mixColor, paletteAt, spectrumTargets, makeSpectrum, stepSpectrum } from '../../lib/vis/vis';
+import { indicesToPixels, isWarm } from '../../lib/vis/vis-modes';
+import { rampPalette } from '../../lib/vis/vis-scenes';
 import {
   wrapAngle, makeMaze, mazeTour, castRay, makeWallTextures, MAT, WTEX, cellHash,
   makeTerrain, SEA, makeCity, scrollCity, windowLit,
   makeWater, dropWater, stepWater, waterIndices,
   VECTOR_SHAPES, VECTOR_ORDER, projectSolid, shapeAt,
-} from '@/lib/vis/vis-worlds';
+} from '../../lib/vis/vis-worlds';
 import { fadeAlpha, kickOf, tempo, loopPalette, makeImage } from './wallpaper-renderers';
 
 const seeded = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);

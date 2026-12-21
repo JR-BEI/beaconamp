@@ -9,15 +9,15 @@
 // never through React's render. Anything from outside (titles, station names, notices) goes in as
 // textContent, never as HTML.
 import { useEffect, useRef } from 'react';
-import '@/vendor/scriptwizards-kit/kit.scoped.css';
+import '../vendor/scriptwizards-kit/kit.scoped.css';
 import './BeaconAmpDeck.css';
-import { engine } from '@/lib/beaconamp/use-amp';
-import { EQ_BANDS, EQ_MIN, EQ_MAX } from '@/lib/beaconamp/constants';
+import { engine } from '../lib/beaconamp/use-amp';
+import { EQ_BANDS, EQ_MIN, EQ_MAX } from '../lib/beaconamp/constants';
 
 // sound.js before kit.js: the kit's mute key looks for window.kitSound when it is wired.
 let kitLoad = null;
-const loadKit = () => (kitLoad ||= import('@/vendor/scriptwizards-kit/sound.js')
-  .then(() => import('@/vendor/scriptwizards-kit/kit.js'))
+const loadKit = () => (kitLoad ||= import('../vendor/scriptwizards-kit/sound.js')
+  .then(() => import('../vendor/scriptwizards-kit/kit.js'))
   .then(() => window.kit));
 
 const EQ_SPAN = EQ_MAX - EQ_MIN;

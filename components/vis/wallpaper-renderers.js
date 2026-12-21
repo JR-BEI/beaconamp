@@ -12,16 +12,16 @@
 // Containing-block guard: canvas-context transforms only; never CSS transform/filter.
 import {
   particleCount, spawnParticle, stepParticle, fieldFor,
-} from '@/lib/vis/currents';
+} from '../../lib/vis/currents';
 import {
   spectrumTargets, makeSpectrum, stepSpectrum, scopeWave, milkdropParams, paletteAt, rgbaString,
-} from '@/lib/vis/vis';
+} from '../../lib/vis/vis';
 import {
   starCount, warpSpeed, spawnStar, stepStar, projectStar,
   makePlasma, plasmaIndices, plasmaPalette, indicesToPixels,
   makeFire, fireFuel, stepFire, fireHeight, firePalette, heatToPixels,
   lissajousPoints, MILK_PRESETS, SEGMENT_SHAPES, presetAt, milkShape,
-} from '@/lib/vis/vis-modes';
+} from '../../lib/vis/vis-modes';
 
 const STILL_STEPS = 160;
 export const kickOf = (env) => env.sig.kick || 0;

@@ -16,28 +16,28 @@
 // Ctrl+D double size · Ctrl+W shade.
 import { Fragment, forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useAmp, engine } from '@/lib/beaconamp/use-amp';
-import { searchStations, linkTitle } from '@/lib/beaconamp/client-api';
-import { PICKS, GENRES, EQ_BANDS, EQ_PRESETS, EQ_MIN, EQ_MAX } from '@/lib/beaconamp/constants';
-import { parseYouTube, parseSpotify } from '@/lib/beaconamp/links';
-import { parsePlaylistText, toM3u } from '@/lib/beaconamp/playlist-file';
-import { drawText, textWidth, GLYPH_H, GLYPH_W, GAP } from '@/lib/beaconamp/pixel-font';
-import { fuzzyFilter } from '@/lib/beaconamp/fuzzy';
-import { importWsz } from '@/lib/beaconamp/wsz';
-import ClassicMain, { useClassicSkin, keepClassicSkin } from '@/components/BeaconAmpClassic';
-import { ClassicEq, ClassicPlaylist } from '@/components/BeaconAmpClassicWindows';
+import { useAmp, engine } from '../lib/beaconamp/use-amp';
+import { searchStations, linkTitle } from '../lib/beaconamp/client-api';
+import { PICKS, GENRES, EQ_BANDS, EQ_PRESETS, EQ_MIN, EQ_MAX } from '../lib/beaconamp/constants';
+import { parseYouTube, parseSpotify } from '../lib/beaconamp/links';
+import { parsePlaylistText, toM3u } from '../lib/beaconamp/playlist-file';
+import { drawText, textWidth, GLYPH_H, GLYPH_W, GAP } from '../lib/beaconamp/pixel-font';
+import { fuzzyFilter } from '../lib/beaconamp/fuzzy';
+import { importWsz } from '../lib/beaconamp/wsz';
+import ClassicMain, { useClassicSkin, keepClassicSkin } from './BeaconAmpClassic';
+import { ClassicEq, ClassicPlaylist } from './BeaconAmpClassicWindows';
 import dynamic from 'next/dynamic';
-import { SECTION_HEIGHTS, VIS_AUTO_PX, VIS_CYCLES, SLEEP_MINS, snapHeight } from '@/lib/beaconamp/playlist';
-import { DOCK_IDS, DETACH_PX, MIN_DOCK_VW, snapRect, settleDock, floatPos, clampFloat } from '@/lib/beaconamp/dock';
-import { monogram, isHlsTrack } from '@/lib/beaconamp/stations';
-import { sizedArt } from '@/lib/beaconamp/cover-art';
-import { drawMini, makeMiniState, vizLabel } from '@/lib/beaconamp/mini-vis';
-import { WALLPAPER_LABELS } from '@/lib/vis/currents';
-import { useSkin } from '@/lib/skins/use-skin';
-import { SKINS, SKIN_IDS, resolveTokens, applySkin, cycleSkinId, readCurrentSkinId } from '@/lib/skins/index';
-import { Button, Input } from '@/components/ui';
+import { SECTION_HEIGHTS, VIS_AUTO_PX, VIS_CYCLES, SLEEP_MINS, snapHeight } from '../lib/beaconamp/playlist';
+import { DOCK_IDS, DETACH_PX, MIN_DOCK_VW, snapRect, settleDock, floatPos, clampFloat } from '../lib/beaconamp/dock';
+import { monogram, isHlsTrack } from '../lib/beaconamp/stations';
+import { sizedArt } from '../lib/beaconamp/cover-art';
+import { drawMini, makeMiniState, vizLabel } from '../lib/beaconamp/mini-vis';
+import { WALLPAPER_LABELS } from '../lib/vis/currents';
+import { useSkin } from '../lib/skins/use-skin';
+import { SKINS, SKIN_IDS, resolveTokens, applySkin, cycleSkinId, readCurrentSkinId } from '../lib/skins/index';
+import { Button, Input } from './ui';
 // Deck mode loads the kit (its CSS and scripts) only when it is switched on.
-const BeaconAmpDeck = dynamic(() => import('@/components/BeaconAmpDeck'), { ssr: false });
+const BeaconAmpDeck = dynamic(() => import('./BeaconAmpDeck'), { ssr: false });
 
 const ICON = {
   expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',

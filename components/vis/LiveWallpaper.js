@@ -23,11 +23,11 @@
 // Containing-block guard: no transform / filter / will-change on the canvas or its parents.
 // MilkDrop's half-resolution backing store is stretched by width/height: 100%, not a transform.
 import { useEffect, useRef, useState } from 'react';
-import { makeNoise, easeToward, SHUFFLE_KINDS } from '@/lib/vis/currents';
-import { idleSignal, parseColor } from '@/lib/vis/vis';
-import { makeBeat, stepBeat, shuffleNext, SHUFFLE_PERIOD_S, IDLE_BPM } from '@/lib/vis/vis-modes';
-import { engine as ampEngine } from '@/lib/beaconamp/engine';
-import { audioSignal } from '@/lib/beaconamp/signal';
+import { makeNoise, easeToward, SHUFFLE_KINDS } from '../../lib/vis/currents';
+import { idleSignal, parseColor } from '../../lib/vis/vis';
+import { makeBeat, stepBeat, shuffleNext, SHUFFLE_PERIOD_S, IDLE_BPM } from '../../lib/vis/vis-modes';
+import { engine as ampEngine } from '../../lib/beaconamp/engine';
+import { audioSignal } from '../../lib/beaconamp/signal';
 import { RENDERERS as BASE_RENDERERS } from './wallpaper-renderers';
 import { SCENE_RENDERERS } from './wallpaper-scenes';
 import { WORLD_RENDERERS } from './wallpaper-worlds';

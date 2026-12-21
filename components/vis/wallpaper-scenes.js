@@ -1,13 +1,13 @@
 // Visualizer renderers: Tunnel, Lava Lamp, Horizon, Ridges, Fireworks, Life. Same contract
 // as ./wallpaper-renderers.js (see its header for env and the renderer shape). Maths lives in
 // lib/vis/vis-scenes.js. Canvas-context transforms only; never CSS transform/filter.
-import { rgbaString, mixColor, paletteAt, spectrumTargets, makeSpectrum, stepSpectrum } from '@/lib/vis/vis';
-import { plasmaPalette, indicesToPixels, bpmFor, isWarm } from '@/lib/vis/vis-modes';
+import { rgbaString, mixColor, paletteAt, spectrumTargets, makeSpectrum, stepSpectrum } from '../../lib/vis/vis';
+import { plasmaPalette, indicesToPixels, bpmFor, isWarm } from '../../lib/vis/vis-modes';
 import {
   makeTunnel, tunnelFrame, LAVA_BALLS, lavaBalls, lavaField, lavaPalette,
   gridRows, mountainProfile, ridgeProfile, MAX_SPARKS, launchRocket, explode, stepBody,
   makeLife, stepLife, seedLife, soupLife, lifePopulation, LIFE_PATTERNS,
-} from '@/lib/vis/vis-scenes';
+} from '../../lib/vis/vis-scenes';
 import { fadeAlpha, kickOf, tempo, loopPalette, makeImage } from './wallpaper-renderers';
 
 const TAU = Math.PI * 2;

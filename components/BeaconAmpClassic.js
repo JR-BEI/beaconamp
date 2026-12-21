@@ -7,14 +7,14 @@
 // drawing and behaviour are ours. Shading (title bar double-click, or the shade button) folds it to
 // the 14px strip, like Modern's Ctrl+W.
 import { useEffect, useId, useRef, useState } from 'react';
-import { engine } from '@/lib/beaconamp/use-amp';
-import { saveSkin, loadSkin } from '@/lib/beaconamp/skin-store';
-import { extractSheets, readTextEntry } from '@/lib/beaconamp/wsz';
-import { parseRegion, regionFor } from '@/lib/beaconamp/region';
+import { engine } from '../lib/beaconamp/use-amp';
+import { saveSkin, loadSkin } from '../lib/beaconamp/skin-store';
+import { extractSheets, readTextEntry } from '../lib/beaconamp/wsz';
+import { parseRegion, regionFor } from '../lib/beaconamp/region';
 import {
   MAIN_W, MAIN_H, SHEETS, SPRITES, LAYOUT, TIME_DIGIT_X, CHAR_W, CHAR_H, glyphAt, volumeOffset, balanceOffset,
   BALANCE_SRC_X, thumbX, timeDigits, marqueeWindow, marqueeTitle, MARQUEE_STEP_MS, visRowColor,
-} from '@/lib/beaconamp/classic-sprites';
+} from '../lib/beaconamp/classic-sprites';
 
 const hex = (c) => `#${c.map((v) => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, '0')).join('')}`;
 // A skin without viscolor.txt: a plain green-to-red ramp, built here rather than written as colours.
