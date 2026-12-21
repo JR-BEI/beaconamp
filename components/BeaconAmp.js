@@ -14,7 +14,7 @@
 // Keyboard (only while focus is inside the player, never global): Z prev · X play · C pause ·
 // V stop · B next · J jump · L open · Space pause/resume · ↑/↓ volume · ←/→ seek 5 s ·
 // Ctrl+D double size · Ctrl+W shade.
-import { Fragment, forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAmp, engine } from '../lib/beaconamp/use-amp';
 import { searchStations, linkTitle } from '../lib/beaconamp/client-api';
@@ -263,7 +263,30 @@ const seekFill = (pct) => `linear-gradient(to right, var(--lcd) ${pct}%, var(--l
 //.
 const ART_PX = 68;
 const LCD_VIS_PX = 40;
+// ─── host options ─────────────────────────────────────────────────────────────
+// A page that embeds the player passes `host` (see BeaconAmp's props); the parts below read it from
+// here. Without one, the player is the public demo: a page layout, no desktop extras, Spotify by
+// link only.
+//   layout: 'page' | 'window'. 'window' sizes the player for a host window whose body scrolls.
+//   desktop: true adds the desktop wallpaper's brightness ("Desktop bars") to the O menu.
+//   spotify: an account integration, { Tab, useState, activate, refreshStatus, toggleSaved,
+//     setShuffle, setRepeat, nextRepeat }. Tab replaces the Spotify link tab; useState() → { now,
+//     saved, premium, mode, remoteName, unavailable } feeds the LCD chips, the Liked Songs heart and
+//     Spotify's own SHUF/REP.
+//   embedNotes: { pauseWhen, whileOpen }. When YouTube pauses ('when the player scrolls out of
+//     view'), and whether embeds play only while the player is open.
+const PUBLIC_HOST = Object.freeze({
+  layout: 'page', desktop: false, spotify: null,
+  embedNotes: Object.freeze({ pauseWhen: 'when the player scrolls out of view', whileOpen: false }),
+});
+const HostContext = createContext(PUBLIC_HOST);
+const END_PAD = 12; // window layout: a 6px flex gap + a 6px spacer
+const useHost = () => useContext(HostContext);
+const NO_SP = Object.freeze({ unavailable: {} });
+const useNoSpotify = () => NO_SP;
+
 function ArtTile({ s, px = ART_PX }) {
+  const host = useHost();
   const cur = s.current;
   const song = s.art?.art ? sizedArt(s.art.art, px > 100 ? 400 : 200) : '';
   const logo = cur?.kind === 'radio' && cur.favicon ? cur.favicon : '';
@@ -273,7 +296,7 @@ function ArtTile({ s, px = ART_PX }) {
   const kind = show ? (song ? 'song' : 'logo') : cur ? 'initials' : 'none';
   const title = s.art?.title
     ? `${s.art.artist} — ${s.art.title}${s.art.album ? ` · ${s.art.album}` : ''}\nCover from Apple’s iTunes search`
-    : cur?.title || '';
+    : host.spotify && s.art?.art ? 'Cover from Spotify' : cur?.title || '';
   return (
     <div data-amp-art={kind} title={title || undefined} className="shrink-0 grid place-items-center overflow-hidden"
       style={{ ...LCD, width: px, height: px }}>
@@ -336,8 +359,10 @@ function SleepChip({ sleepAt }) {
 }
 
 const MENU_LABEL = { color: 'var(--text-dim)' };
-// Extras, in the O menu: sleep timer, wake-to-radio, startup sound.
+// Extras, in the O menu: sleep timer, wake-to-radio, the desktop bars' brightness (desktop hosts
+// only), startup sound.
 function ExtrasMenu({ s }) {
+  const host = useHost();
   const left = useSleepLeft(s.sleepAt);
   const stations = s.items.filter((t) => t.kind === 'radio');
   const wake = s.wake;
@@ -377,6 +402,17 @@ function ExtrasMenu({ s }) {
       <p className="px-3 pb-1 m-0 text-[11px] leading-snug max-w-[300px]" style={MENU_LABEL}>
         Works while this tab stays open, and only after a click on the page since it loaded (the browser’s autoplay rule). Otherwise you get a notification instead.
       </p>
+      {host.desktop && (
+        <>
+          <div className="px-3 pt-1.5 pb-0.5 text-[11px] font-semibold uppercase tracking-wide" style={MENU_LABEL}>Desktop bars</div>
+          <label className="flex items-center gap-2 px-3 py-1 text-[12px]" style={{ color: 'var(--text-primary)' }} onClick={(e) => e.stopPropagation()}>
+            Brightness
+            <input type="range" min={10} max={100} step={5} data-amp="wall-bright" value={Math.round(s.wallBright * 100)}
+              onChange={(e) => engine.setLayout({ wallBright: Number(e.target.value) / 100 })} className="flex-1" />
+            <span className="font-mono tabular-nums w-[34px] text-right">{Math.round(s.wallBright * 100)}%</span>
+          </label>
+        </>
+      )}
       <Item on={s.sting} data-amp="sting" onClick={() => { const on = !s.sting; engine.setLayout({ sting: on }); if (on) engine.playSting(true); }}>Startup sound</Item>
     </>
   );
@@ -435,6 +471,9 @@ function Clutterbar({ s }) {
 const BAL_OFF = 'Balance works on Radio and Files only: YouTube and Spotify play outside the page’s audio, so it can’t be panned.';
 
 function TopStrip({ s, onBigVis, onEject }) {
+  const host = useHost();
+  const useSp = host.spotify?.useState || useNoSpotify;
+  const sp = useSp();
   const canvasRef = useRef(null);
   const timeRef = useRef(null);
   const clockRef = useRef(null);
@@ -500,9 +539,13 @@ function TopStrip({ s, onBigVis, onEject }) {
   }, []);
 
   const cur = s.current;
+  const viaSp = !!host.spotify && s.via === 'spotify' && cur?.kind === 'sp';
+  const spNow = viaSp ? sp.now : null;
   const marquee = s.notice?.fresh
     ? s.notice.text
-    : cur
+    : viaSp && s.nowTitle
+      ? `${s.index + 1}. ${s.nowTitle}`
+      : cur
       ? `${s.index + 1}. ${cur.title}${s.nowTitle && s.nowTitle !== cur.title ? `  ·  ${s.nowTitle}` : ''}${cur.dur ? ` (${fmtTime(cur.dur)})` : ''}`
       : 'BEACONAMP  ·  pick a station or drop some files';
 
@@ -528,10 +571,20 @@ function TopStrip({ s, onBigVis, onEject }) {
           <div className="flex gap-2 min-w-0">
             <div className="flex flex-col gap-1.5 min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
-                <LcdChip value={s.streamInfo?.br || cur?.bitrate || '---'} unit="kbps" />
-                <LcdChip value={s.streamInfo?.sr ? Math.round(s.streamInfo.sr / 100) / 10 : s.sampleRate ? Math.round(s.sampleRate / 1000) : '--'} unit="kHz" />
-                <StereoLight ch={s.streamInfo?.ch} />
-                <LcdChip value={cur ? (s.via === 'plain' ? 'DIRECT' : cur.kind === 'radio' && isHlsTrack(cur) ? 'HLS' : SOURCE[cur.kind] || cur.kind.toUpperCase()) : 'IDLE'} />
+                {viaSp ? (
+                  <>
+                    <LcdChip value="SPOTIFY" />
+                    {sp.premium && <span data-amp-premium><LcdChip value="PREMIUM" /></span>}
+                    {sp.mode === 'remote' && sp.remoteName && <LcdChip value={sp.remoteName.toUpperCase().slice(0, 18)} unit="remote" />}
+                  </>
+                ) : (
+                  <>
+                    <LcdChip value={s.streamInfo?.br || cur?.bitrate || '---'} unit="kbps" />
+                    <LcdChip value={s.streamInfo?.sr ? Math.round(s.streamInfo.sr / 100) / 10 : s.sampleRate ? Math.round(s.sampleRate / 1000) : '--'} unit="kHz" />
+                    <StereoLight ch={s.streamInfo?.ch} />
+                    <LcdChip value={cur ? (s.via === 'plain' ? 'DIRECT' : cur.kind === 'radio' && isHlsTrack(cur) ? 'HLS' : SOURCE[cur.kind] || cur.kind.toUpperCase()) : 'IDLE'} />
+                  </>
+                )}
                 <SignalLight signal={s.signal} />
                 <SleepChip sleepAt={s.sleepAt} />
               </div>
@@ -583,8 +636,26 @@ function TopStrip({ s, onBigVis, onEject }) {
           <Icon d={ICON.eject} size={13} />
         </Bevel>
         <span className="flex-1" />
-        <Toggle on={s.shuffle} data-amp="shuffle" onClick={() => engine.toggle('shuffle')}>SHUF</Toggle>
-        <Toggle on={s.repeat} data-amp="repeat" onClick={() => engine.toggle('repeat')}>REP</Toggle>
+        {spNow && /^spotify:(track|episode):/.test(spNow.uri || '') && (
+          <Button size="xs" variant="ghost" data-amp="sp-heart" aria-pressed={sp.saved === true}
+            disabled={!!sp.unavailable['library-save']}
+            aria-label={sp.saved ? 'Remove from Liked Songs' : 'Save to Liked Songs'}
+            title={sp.unavailable['library-save'] ? `Liked Songs unavailable: ${sp.unavailable['library-save']}` : sp.saved === null ? 'Save to Liked Songs' : sp.saved ? 'In your Liked Songs' : 'Save to Liked Songs'}
+            onClick={host.spotify.toggleSaved} style={{ color: sp.saved ? 'var(--semantic-positive)' : 'var(--text-dim)' }}>
+            <Icon d={ICON.heart} size={14} filled={sp.saved === true} />
+          </Button>
+        )}
+        {spNow ? (
+          <>
+            <Toggle on={spNow.shuffle} data-amp="shuffle" title="Spotify’s shuffle" onClick={() => host.spotify.setShuffle(!spNow.shuffle)}>SHUF</Toggle>
+            <Toggle on={spNow.repeat !== 'off'} data-amp="repeat" title={`Spotify’s repeat: ${spNow.repeat}`} onClick={() => host.spotify.setRepeat(host.spotify.nextRepeat(spNow.repeat))}>{spNow.repeat === 'track' ? 'REP 1' : 'REP'}</Toggle>
+          </>
+        ) : (
+          <>
+            <Toggle on={s.shuffle} data-amp="shuffle" onClick={() => engine.toggle('shuffle')}>SHUF</Toggle>
+            <Toggle on={s.repeat} data-amp="repeat" onClick={() => engine.toggle('repeat')}>REP</Toggle>
+          </>
+        )}
         <span aria-hidden="true" className="w-1" />
         <Toggle on={s.showEq} data-amp="eq-toggle" title="Show or hide the equalizer" onClick={() => engine.setLayout({ showEq: !s.showEq })}>EQ</Toggle>
         <Toggle on={s.showPl} data-amp="pl-toggle" title="Show or hide the playlist editor" onClick={() => engine.setLayout({ showPl: !s.showPl })}>PL</Toggle>
@@ -1063,6 +1134,7 @@ const currentIs = (t) => engine.getSnapshot().current === t;
 const SP_EMBED_H = 152;
 
 function EmbedStage({ s, rootRef }) {
+  const { embedNotes } = useHost();
   const ytHost = useRef(null);
   const spHost = useRef(null);
 
@@ -1189,8 +1261,8 @@ function EmbedStage({ s, rootRef }) {
       </div>
       <Note>
         {kind === 'sp'
-          ? 'Spotify: visualizer simulated (the audio is copy-protected); volume is the Spotify player’s own control.'
-          : 'YouTube: visualizer simulated (the page can’t read its audio). Pauses when the player scrolls out of view.'}
+          ? `Spotify: visualizer simulated (the audio is copy-protected); volume is the Spotify player’s own control.${embedNotes.whileOpen ? ' Plays only while BeaconAmp is open.' : ''}`
+          : `YouTube: visualizer simulated (the page can’t read its audio). Pauses ${embedNotes.pauseWhen}${embedNotes.whileOpen ? '; plays only while BeaconAmp is open' : ''}.`}
       </Note>
     </div>
   );
@@ -1204,7 +1276,7 @@ const LINK_TABS = {
     fallback: (p) => (p.list && !p.vid ? 'YouTube playlist' : 'YouTube video'),
     track: (p, title) => ({ kind: 'yt', title: (p.list ? '[list] ' : '') + title, vid: p.vid, list: p.list }),
     bad: 'That doesn’t look like a YouTube link.',
-    note: 'Plays in YouTube’s own player above the tabs, which has to stay visible: it pauses when the player scrolls out of view. Signed in to YouTube Premium in this browser means no ads. The visualizer is simulated and the EQ is off.',
+    note: (n) => `Plays in YouTube’s own player above the tabs, which has to stay visible: it pauses ${n.pauseWhen}. Signed in to YouTube Premium in this browser means no ads. The visualizer is simulated and the EQ is off.`,
   },
   sp: {
     parse: parseSpotify,
@@ -1218,6 +1290,7 @@ const LINK_TABS = {
 };
 
 function LinkTab({ kind, onQueued }) {
+  const { embedNotes } = useHost();
   const cfg = LINK_TABS[kind];
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
@@ -1242,7 +1315,7 @@ function LinkTab({ kind, onQueued }) {
         <Note>Try:</Note>
         <Button size="xs" variant="outline" disabled={busy} data-amp={`${kind}-example`} onClick={() => go(true, cfg.example[0])}>{cfg.example[1]}</Button>
       </div>
-      <Note>{cfg.note}</Note>
+      <Note>{typeof cfg.note === 'function' ? cfg.note(embedNotes) : cfg.note}</Note>
     </div>
   );
 }
@@ -1614,7 +1687,13 @@ function BigPlay({ s }) {
   );
 }
 
-export default function BeaconAmp() {
+// host: optional options for a page that embeds the player (see "host options" above). Only the
+// keys given change; the rest stay as in the public demo.
+export default function BeaconAmp({ host: hostIn } = {}) {
+  const host = useMemo(() => (hostIn ? {
+    ...PUBLIC_HOST, ...hostIn,
+    embedNotes: { ...PUBLIC_HOST.embedNotes, ...(hostIn.embedNotes || {}) },
+  } : PUBLIC_HOST), [hostIn]);
   const snap = useAmp();
   const { skin: appSkin } = useSkin({ hotkey: false });
   // First run: the player's own skin starts as whatever the page wears, so nothing jumps.
@@ -1635,6 +1714,8 @@ export default function BeaconAmp() {
   const pip = usePopout();
   // The startup sound, if it is on: once per page load, on the first open.
   useEffect(() => { engine.playSting(); }, []);
+  // A host's Spotify account: status decides whether a Spotify entry plays here or in the embed.
+  useEffect(() => { host.spotify?.refreshStatus?.(); }, [host.spotify]);
   const dragDepth = useRef(0);
   const rootRef = useRef(null);
   const filesRef = useRef(null);
@@ -1843,7 +1924,7 @@ export default function BeaconAmp() {
           {view === 'radio' && <RadioTab s={s} />}
           {view === 'files' && <FilesTab />}
           {view === 'yt' && <LinkTab key={view} kind={view} />}
-          {view === 'sp' && <LinkTab key={view} kind="sp" />}
+          {view === 'sp' && (host.spotify?.Tab ? <host.spotify.Tab s={s} /> : <LinkTab key={view} kind="sp" />)}
         </div>
       </Section>
     );
@@ -1890,11 +1971,17 @@ export default function BeaconAmp() {
   };
   const pickFiles = (e) => { engine.addFiles(e.target.files, true); e.target.value = ''; setView('playlist'); };
 
+  const windowed = host.layout === 'window';
   return (
-    <div ref={rootRef} data-beaconamp data-amp-skin={ampSkinId} data-amp-skin-linked={s.ampSkinLinked || undefined} tabIndex={-1} onKeyDown={onKeyDown} onDragEnter={onDragEnter} onDragLeave={onDragLeave} onDragOver={onDragOver} onDrop={onDrop}
+    <HostContext.Provider value={host}>
+    <div ref={rootRef} data-beaconamp data-amp-layout={host.layout} data-amp-skin={ampSkinId} data-amp-skin-linked={s.ampSkinLinked || undefined} tabIndex={-1} onKeyDown={onKeyDown} onPointerDown={host.spotify?.activate} onDragEnter={onDragEnter} onDragLeave={onDragLeave} onDragOver={onDragOver} onDrop={onDrop}
       className="relative flex flex-col gap-1.5 outline-none"
-      // Taller than the page once sections are dragged big: the player scrolls inside itself.
-      style={{ ...skinStyle, zoom: s.doubleSize && !classicOn ? 2 : undefined, height: '100%', maxHeight: s.doubleSize && !classicOn ? 'calc(50dvh - 24px)' : undefined, maxWidth: 1100, width: '100%', overflowY: 'auto' }}>
+      // Page: taller than the page once sections are dragged big, so the player scrolls inside
+      // itself. Window: the host window's body scrolls; END_PAD keeps the last grip clear of the
+      // window's own resize edge, and until the sections overflow it sits in the body's padding.
+      style={windowed
+        ? { ...skinStyle, zoom: s.doubleSize && !classicOn ? 2 : undefined, height: `calc(100% + ${END_PAD}px)`, marginBottom: -END_PAD, maxHeight: s.doubleSize ? 'calc(50vh - 60px)' : 'calc(100vh - 120px)', maxWidth: 1100 }
+        : { ...skinStyle, zoom: s.doubleSize && !classicOn ? 2 : undefined, height: '100%', maxHeight: s.doubleSize && !classicOn ? 'calc(50dvh - 24px)' : undefined, maxWidth: 1100, width: '100%', overflowY: 'auto' }}>
       {/* Eject and ADD ▾ open these (the Files source has its own pair). */}
       <input ref={filesRef} data-amp-eject-input type="file" accept="audio/*,.flac,.m4a,.opus" multiple hidden onChange={pickFiles} />
       <input ref={dirRef} type="file" webkitdirectory="" directory="" multiple hidden onChange={pickFiles} />
@@ -1934,6 +2021,7 @@ export default function BeaconAmp() {
       )}
       <EmbedStage s={s} rootRef={rootRef} />
       {DOCK_IDS.map((id) => (isFloating(id) || classicWin(id) || deckHides(id) ? null : sectionFor(id)))}
+      {windowed && <div aria-hidden="true" className="shrink-0" style={{ height: END_PAD - 6 }} />}
       {jump && <JumpBox s={s} onClose={() => { setJump(false); rootRef.current?.focus({ preventScroll: true }); }} />}
       {dragging && (
         <div aria-hidden="true" className="absolute inset-0 grid place-items-center rounded-md pointer-events-none text-[16px] font-semibold"
@@ -1969,5 +2057,6 @@ export default function BeaconAmp() {
         desk,
       )}
     </div>
+    </HostContext.Provider>
   );
 }
