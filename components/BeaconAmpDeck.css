@@ -1,0 +1,47 @@
+/* BeaconAmp's Deck layout: placement only. The parts' own look comes from the Script Wizards kit
+   (vendor/scriptwizards-kit/kit.scoped.css). Kit grid: 24px pitch, 8px gutters. */
+.beaconamp-deck { font: 16px/16px var(--ui); color: var(--ink); font-weight: 400; min-width: 0; max-width: 100%; }
+.beaconamp-deck .deck-chassis { width: 100%; }
+.beaconamp-deck .deck-face { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px 24px 20px; }
+
+.beaconamp-deck .deck-head { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+.beaconamp-deck .deck-model { letter-spacing: .14em; color: var(--ink); }
+.beaconamp-deck .deck-lamps { display: flex; gap: 16px; }
+.beaconamp-deck .deck-lamps .labeled { flex-direction: row; gap: 6px; }
+
+.beaconamp-deck .deck-main { display: flex; gap: 24px; align-items: stretch; flex-wrap: wrap; }
+.beaconamp-deck .deck-left { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; min-width: 0; }
+
+.beaconamp-deck .deck-screen { display: grid; gap: 8px; width: 440px; max-width: 100%; padding: 12px 14px; }
+.beaconamp-deck .deck-line { display: flex; gap: 12px; align-items: baseline; min-width: 0; overflow: hidden; white-space: nowrap; }
+.beaconamp-deck .deck-title { overflow: hidden; text-overflow: ellipsis; }
+.beaconamp-deck .deck-big output { font-size: 32px; line-height: 32px; font-variant-numeric: tabular-nums; }
+.beaconamp-deck .deck-state { margin-left: auto; }
+.beaconamp-deck .deck-msg { overflow: hidden; text-overflow: ellipsis; }
+
+.beaconamp-deck .deck-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.beaconamp-deck .deck-controls { gap: 16px; align-items: flex-end; }
+.beaconamp-deck .deck-controls .shuttle { width: 168px; padding-bottom: 8px; }
+
+.beaconamp-deck .deck-list { flex: 1 1 260px; min-width: 0; padding: 4px 0; }
+.beaconamp-deck .deck-list .glist { max-height: 296px; }
+
+.beaconamp-deck .deck-eq { display: flex; gap: 8px; align-items: flex-end; padding: 12px 16px; overflow-x: auto; }
+.beaconamp-deck .deck-eq-keys { display: grid; gap: 8px; align-self: center; margin-right: 8px; }
+.beaconamp-deck .deck-eq-gap { width: 8px; flex: none; }
+.beaconamp-deck .deck-eq > .labeled { flex: 1 0 34px; }
+.beaconamp-deck .deck-eq .fader { height: 120px; }
+
+.beaconamp-deck .deck-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.beaconamp-deck .deck-credit { color: var(--silk-dim); text-decoration: none; }
+.beaconamp-deck .deck-credit:hover, .beaconamp-deck .deck-credit:focus-visible { color: var(--silk); text-decoration: underline; }
+
+/* Phones: tighter frame, and the rows wrap instead of pushing the panel wider than the screen. */
+@media (max-width: 560px) {
+  .beaconamp-deck .deck-chassis { padding: 4px; }
+  .beaconamp-deck .deck-face { padding: 12px; gap: 12px; }
+  .beaconamp-deck .deck-lamps { gap: 10px; }
+  .beaconamp-deck .deck-controls { gap: 12px; }
+  .beaconamp-deck .deck-controls .shuttle { width: 140px; }
+  .beaconamp-deck .deck-list { flex-basis: 100%; }
+}

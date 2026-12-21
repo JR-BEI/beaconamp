@@ -26,6 +26,7 @@ import { fuzzyFilter } from '@/lib/beaconamp/fuzzy';
 import { importWsz } from '@/lib/beaconamp/wsz';
 import ClassicMain, { useClassicSkin, keepClassicSkin } from '@/components/BeaconAmpClassic';
 import { ClassicEq, ClassicPlaylist } from '@/components/BeaconAmpClassicWindows';
+import dynamic from 'next/dynamic';
 import { SECTION_HEIGHTS, VIS_AUTO_PX, VIS_CYCLES, SLEEP_MINS, snapHeight } from '@/lib/beaconamp/playlist';
 import { DOCK_IDS, DETACH_PX, MIN_DOCK_VW, snapRect, settleDock, floatPos, clampFloat } from '@/lib/beaconamp/dock';
 import { monogram, isHlsTrack } from '@/lib/beaconamp/stations';
@@ -35,6 +36,8 @@ import { WALLPAPER_LABELS } from '@/lib/vis/currents';
 import { useSkin } from '@/lib/skins/use-skin';
 import { SKINS, SKIN_IDS, resolveTokens, applySkin, cycleSkinId, readCurrentSkinId } from '@/lib/skins/index';
 import { Button, Input } from '@/components/ui';
+// Deck mode loads the kit (its CSS and scripts) only when it is switched on.
+const BeaconAmpDeck = dynamic(() => import('@/components/BeaconAmpDeck'), { ssr: false });
 
 const ICON = {
   expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
@@ -1620,6 +1623,8 @@ export default function BeaconAmp() {
   const baseSkinId = wearsWsz ? custom.base : ampSkinId;
   const classicOn = wearsWsz && !!custom.classic && !!snap.classic;
   const classicSkin = useClassicSkin(classicOn, custom?.name);
+  // Deck mode: the Script Wizards kit front panel (its own EQ and playlist). Classic wins if both are on.
+  const deckOn = !!snap.deck && !classicOn;
   const skinStyle = useMemo(() => (snap.ampSkinLinked ? null
     : Object.fromEntries(Object.entries({ ...resolveTokens(baseSkinId), ...(wearsWsz ? custom.tokens : {}) }).map(([k, v]) => [`--${k}`, v]))),
   [snap.ampSkinLinked, baseSkinId, wearsWsz, custom]);
@@ -1683,7 +1688,9 @@ export default function BeaconAmp() {
   const canDock = !!desk && !!frameRef.current && vw >= MIN_DOCK_VW;
   // Classic mode stacks its own EQ and playlist windows under its main window; only VIS floats.
   const classicWin = (id) => !!(classicOn && classicSkin?.sheets && ((id === 'eq' && classicSkin.sheets.eqmain) || (id === 'pl' && classicSkin.sheets.pledit)));
-  const isFloating = (id) => canDock && !!s.dock?.[id] && !classicWin(id);
+  // Deck mode carries its own EQ and playlist, so those two sections step aside; VIS stays.
+  const deckHides = (id) => deckOn && (id === 'eq' || id === 'pl');
+  const isFloating = (id) => canDock && !!s.dock?.[id] && !classicWin(id) && !deckHides(id);
   const guideX = useRef(null), guideY = useRef(null);
   // A drag on a section's caption: past DETACH_PX a docked section pops out under the pointer;
   // floats move, snapping to main, each other and the desk edges. Dropped over the BeaconAmp
@@ -1839,7 +1846,7 @@ export default function BeaconAmp() {
       </Section>
     );
   };
-  const floats = canDock ? DOCK_IDS.filter((id) => s.dock?.[id] && !classicWin(id) && sectionFor(id)) : [];
+  const floats = canDock ? DOCK_IDS.filter((id) => s.dock?.[id] && !classicWin(id) && !deckHides(id) && sectionFor(id)) : [];
   const deskSize = desk ? { w: desk.clientWidth, h: desk.clientHeight } : { w: 0, h: 0 };
 
   const onKeyDown = (e) => {
@@ -1912,15 +1919,19 @@ export default function BeaconAmp() {
               onInfo={() => { const c = s.current; engine.flash(c ? `${c.title}${s.nowTitle ? ` · ${s.nowTitle}` : ''}${s.streamInfo?.br ? ` · ${s.streamInfo.br} kbps` : ''}` : 'Nothing loaded.'); }} />
           )}
         </div>
+      ) : deckOn ? (
+        <BeaconAmpDeck s={s} onEject={() => filesRef.current?.click()} onExit={() => engine.setLayout({ deck: false })} />
       ) : (
       <Section id="main" label="BEACONAMP" className="shrink-0" shaded={shaded.main} strip={<ShadeStrip s={s} />}
-        extra={<><SkinPicker id={ampSkinId} linked={s.ampSkinLinked} custom={custom} base={baseSkinId} classic={s.classic} /><Bevel className="w-[16px] h-[16px] ml-1" data-amp="reset-layout" aria-label="Reset layout" title="Reset layout: every section back to its default size" onClick={engine.resetLayout}><Icon d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" size={9} /></Bevel></>}>
+        extra={<><SkinPicker id={ampSkinId} linked={s.ampSkinLinked} custom={custom} base={baseSkinId} classic={s.classic} /><button type="button" data-amp="deck" onClick={() => engine.setLayout({ deck: true, classic: false })}
+          title="Deck: a hardware-style front panel (controls from the Script Wizards kit)"
+          className="amp-bevel inline-flex items-center h-[16px] px-1 ml-1 font-mono text-[8.5px] font-bold">DECK</button><Bevel className="w-[16px] h-[16px] ml-1" data-amp="reset-layout" aria-label="Reset layout" title="Reset layout: every section back to its default size" onClick={engine.resetLayout}><Icon d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" size={9} /></Bevel></>}>
         {/* The full-size visualizer is components/vis/AmpBigVis.js, mounted by the page. */}
         <TopStrip s={s} onBigVis={engine.openBigVis} onEject={() => filesRef.current?.click()} />
       </Section>
       )}
       <EmbedStage s={s} rootRef={rootRef} />
-      {DOCK_IDS.map((id) => (isFloating(id) || classicWin(id) ? null : sectionFor(id)))}
+      {DOCK_IDS.map((id) => (isFloating(id) || classicWin(id) || deckHides(id) ? null : sectionFor(id)))}
       {jump && <JumpBox s={s} onClose={() => { setJump(false); rootRef.current?.focus({ preventScroll: true }); }} />}
       {dragging && (
         <div aria-hidden="true" className="absolute inset-0 grid place-items-center rounded-md pointer-events-none text-[16px] font-semibold"

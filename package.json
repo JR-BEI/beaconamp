@@ -13,6 +13,7 @@
   },
   "scripts": {
     "skins:manifest": "node scripts/gen-skins-manifest.mjs",
+    "kit:css": "node scripts/scope-kit-css.mjs",
     "predev": "npm run skins:manifest",
     "dev": "next dev -H 127.0.0.1 -p 3077",
     "prebuild": "npm run skins:manifest",

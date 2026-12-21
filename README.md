@@ -20,6 +20,9 @@ A Winamp-style player for internet radio and your own files, with 20+ live visua
 - Windowshade, resizable sections, double size (Ctrl+D), jump to a track (J), `.m3u`/`.pls`
   import and `.m3u` export, a sleep timer, wake to radio, and a pop-out mini player that stays on
   top (Chromium).
+- Deck mode (the DECK button): a hardware-style front panel with an amber display, transport
+  keys, a volume dial, a seek shuttle, level meters and 11 EQ faders, built on the
+  [Script Wizards kit](https://scriptwizards.org/kit/) (CC BY-NC 4.0, see License).
 - YouTube and Spotify links play in their own embeds.
 - 12 skins, switchable live (Ctrl+Alt+S).
 - Works on phones, and keeps playing with the screen locked (see below).
@@ -117,3 +120,9 @@ Third-party code: [Butterchurn](https://github.com/jberg/butterchurn) and its pr
 only when you pick MilkDrop Presets. The classic skin sprite map and the `region.txt` rules follow
 [Webamp](https://github.com/captbaritone/webamp) (MIT); its notice is in
 `lib/beaconamp/classic-sprites.js`.
+
+**Not AGPL:** the Deck layout's controls are the [Script Wizards kit](https://scriptwizards.org/kit/)
+by Script Wizards, under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
+(non-commercial), with GNU Unifont under the OFL. They live in `vendor/scriptwizards-kit/`, whose
+`LICENSE.md` lists the files and the one change made to them. A commercial fork must drop that
+folder and `components/BeaconAmpDeck.js`, or ask Script Wizards first.
