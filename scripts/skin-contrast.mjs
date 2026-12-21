@@ -16,7 +16,7 @@ import { join, relative } from 'node:path';
 
 const ROOT = process.cwd();
 const SKIN_DIR = join(ROOT, 'lib', 'skins');
-const SKIP = /^(index|manifest|use-skin)\.js$|\.test\.js$/;
+const SKIP = /^(index|manifest|use-skin|aliases)\.js$|\.test\.js$/;
 
 const args = process.argv.slice(2);
 const VERBOSE = args.includes('--verbose');
