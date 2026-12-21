@@ -7,7 +7,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DIR = join(process.cwd(), 'lib', 'skins');
-const SKIP = /^(index|manifest|use-skin)\.js$|\.test\.js$/;
+const SKIP = /^(index|manifest|use-skin|aliases)\.js$|\.test\.js$/;
 const files = readdirSync(DIR).filter(f => f.endsWith('.js') && !SKIP.test(f)).sort();
 const ident = f => 'skin_' + f.replace(/\.js$/, '').replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 
