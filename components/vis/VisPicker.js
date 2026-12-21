@@ -12,16 +12,16 @@ import { drawStillThumb } from './LiveWallpaper';
 
 const NOTES = { butterchurn: 'Real MilkDrop presets (WebGL)', shuffle: 'A new one every so often' };
 
-function Card({ kind, active }) {
+function Card({ kind, active, signal }) {
   const ref = useRef(null);
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
     const colorRoot = document.querySelector('[data-beaconamp]') || document.documentElement;
     // Let the grid paint first; each still costs a few ms.
-    const id = requestAnimationFrame(() => { c.dataset.thumb = drawStillThumb(c, kind, colorRoot) ? 'drawn' : 'none'; });
+    const id = requestAnimationFrame(() => { c.dataset.thumb = drawStillThumb(c, kind, colorRoot, signal) ? 'drawn' : 'none'; });
     return () => cancelAnimationFrame(id);
-  }, [kind]);
+  }, [kind, signal]);
   return (
     <button type="button" data-amp-pick={kind} aria-pressed={active} onClick={() => { engine.setBigVis(kind); engine.closeVisPicker(); }}
       className="flex flex-col gap-1 p-1.5 text-left hover:brightness-125 focus-visible:ring-2"
@@ -35,7 +35,7 @@ function Card({ kind, active }) {
   );
 }
 
-export default function VisPicker({ current }) {
+export default function VisPicker({ current, signal }) {
   const rootRef = useRef(null);
   useEffect(() => {
     rootRef.current?.focus();
@@ -56,7 +56,7 @@ export default function VisPicker({ current }) {
             style={{ background: 'var(--bg-input)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm, 4px)' }}>Close</button>
         </div>
         <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>
-          {ANIMATED_KINDS.map((k) => <Card key={k} kind={k} active={k === current} />)}
+          {ANIMATED_KINDS.map((k) => <Card key={k} kind={k} active={k === current} signal={signal} />)}
         </div>
       </div>
     </div>,

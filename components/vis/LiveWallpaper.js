@@ -12,6 +12,11 @@
 // the idle signal takes over (lib/vis/vis.js idleSignal): a slow drift plus a fixed IDLE_BPM beat.
 // data-wallpaper-signal on the canvas says which: "audio" | "fade" | "idle".
 //
+// A host can feed its own signal instead of the idle one: the `signal` prop, { name, read(t, noise)
+// → { cpu, mem, disk, down } in [0, 1], bpm? }. Its name replaces "idle" in data-wallpaper-signal.
+// Without a fixed bpm the beat follows the signal's energy. A new `signal` object redraws a still
+// frame. `dimAudio`: while audio drives it, the canvas sits at the player's wallBright pref.
+//
 // It does not animate (and says so in data-state) when:
 //   still:  prefers-reduced-motion: reduce. It draws one pre-simulated frame and runs no rAF.
 //           The CSS reduced-motion guard can't reach JS, so this component does it itself.
@@ -63,10 +68,13 @@ function readColors(el) {
 }
 
 // ─── component ───────────────────────────────────────────────────────────────
+// The signal when the host gives none: a slow drift and a fixed beat.
+export const IDLE_SIGNAL = Object.freeze({ name: 'idle', read: idleSignal, bpm: IDLE_BPM });
+
 // A still preview of one kind into a small canvas, for BeaconAmp's visualizer picker.
 // Uses the renderer's own reduced-motion still; colours from `colorRoot` (BeaconAmp's skin).
 // → false when the kind has no 2D renderer (Butterchurn, Shuffle).
-export function drawStillThumb(canvas, kind, colorRoot) {
+export function drawStillThumb(canvas, kind, colorRoot, signal = IDLE_SIGNAL) {
   const R = RENDERERS[kind];
   if (!R || !canvas) return false;
   const ctx = canvas.getContext('2d');
@@ -74,7 +82,7 @@ export function drawStillThumb(canvas, kind, colorRoot) {
   const env = {
     ctx, w: canvas.width, h: canvas.height, t: 0, wall: 0, noise,
     colors: readColors(colorRoot || document.documentElement),
-    sig: { ...idleSignal(0, noise), energy: 0.62, kick: 0.35 }, beat: makeBeat(),
+    sig: { ...(signal || IDLE_SIGNAL).read(0, noise), energy: 0.62, kick: 0.35 }, beat: makeBeat(),
   };
   try { R.init(env); R.still(env); } catch { return false; }
   return true;
@@ -86,7 +94,7 @@ export default function LiveWallpaper(props) {
   return props.kind === 'butterchurn' ? <ButterchurnVis paused={props.paused} /> : <CanvasWallpaper {...props} />;
 }
 
-function CanvasWallpaper({ kind, paused }) {
+function CanvasWallpaper({ kind, paused, signal, dimAudio }) {
   const shuffle = kind === 'shuffle';
   const [shuffled, setShuffled] = useState(() => shuffleNext(null, SHUFFLE_KINDS));
   const renderKind = shuffle ? shuffled : kind;
@@ -94,6 +102,11 @@ function CanvasWallpaper({ kind, paused }) {
   const pausedRef = useRef(!!paused);
   const syncRef = useRef(() => {});
   useEffect(() => { pausedRef.current = !!paused; syncRef.current(); }, [paused]);
+  const sigRef = useRef(signal || IDLE_SIGNAL);
+  const refreshStillRef = useRef(() => {});
+  useEffect(() => { sigRef.current = signal || IDLE_SIGNAL; refreshStillRef.current(); }, [signal]);
+  const dimRef = useRef(!!dimAudio);
+  dimRef.current = !!dimAudio;
 
   // Shuffle: a new renderer every SHUFFLE_PERIOD_S, but only while it is actually animating
   // (never while still under reduced motion, paused or hidden).
@@ -115,14 +128,14 @@ function CanvasWallpaper({ kind, paused }) {
     const shellRoot = canvas.closest('[data-amp-skin]') || canvas.closest('[data-shell-root]') || document.documentElement;
     const mq = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     const env = { ctx, w: 0, h: 0, t: 0, wall: 0, noise: makeNoise(20261129), colors: readColors(shellRoot), sig: null, beat: makeBeat() };
-    let idle = idleSignal(0, env.noise);
+    let idle = sigRef.current.read(0, env.noise);
     let raf = 0, last = 0, state = '', energy = idle.cpu;
     let samples = [], lastReport = 0;
     const aBands = new Float32Array(64), aWave = new Float32Array(256);
-    let aud = null, source = '', fadeLeft = 0, fading = false;
+    let aud = null, source = '', fadeLeft = 0, fading = false, look = -1;
     const fBands = new Float32Array(aBands.length), fWave = new Float32Array(aWave.length);
     const setSource = (s) => { if (s !== source) { source = s; canvas.dataset.wallpaperSignal = s; } };
-    setSource('idle');
+    setSource(sigRef.current.name);
 
     const setState = (s) => { if (s !== state) { state = s; canvas.dataset.state = s; } };
     const sigNow = (eased) => ({ ...idle, energy: eased ? energy : idle.cpu, kick: eased ? env.beat.kick : 0 });
@@ -166,11 +179,13 @@ function CanvasWallpaper({ kind, paused }) {
         aud = null;
         energy = easeToward(energy, idle.cpu, dt);
       }
-      stepBeat(env.beat, dt, energy, audioOn ? undefined : IDLE_BPM);
+      stepBeat(env.beat, dt, energy, audioOn ? undefined : sigRef.current.bpm);
       env.wall += dt;
-      idle = idleSignal(env.wall, env.noise);
+      idle = sigRef.current.read(env.wall, env.noise);
       env.sig = aud ? { ...idle, energy, kick: aud.kick, bands: aBands, wave: aWave } : sigNow(true);
-      setSource(audioOn ? 'audio' : aud ? 'fade' : 'idle');
+      setSource(audioOn ? 'audio' : aud ? 'fade' : sigRef.current.name);
+      const want = dimRef.current && aud ? ampEngine.getSnapshot().wallBright : 1;
+      if (want !== look) { look = want; canvas.style.opacity = want === 1 ? '' : String(want); }
       R.frame(env, dt);
       samples.push(performance.now() - t0);
       if (now - lastReport > 1000) {
@@ -196,6 +211,8 @@ function CanvasWallpaper({ kind, paused }) {
       setState('running');
     };
     syncRef.current = sync;
+    // A new host signal while nothing animates: redraw the still with it.
+    refreshStillRef.current = () => { idle = sigRef.current.read(env.wall, env.noise); if (state === 'still') drawStill(); };
 
     size();
     sync();
@@ -222,6 +239,7 @@ function CanvasWallpaper({ kind, paused }) {
       mq?.removeEventListener?.('change', onMq);
       document.removeEventListener('visibilitychange', sync);
       syncRef.current = () => {};
+      refreshStillRef.current = () => {};
     };
   }, [renderKind]);
 

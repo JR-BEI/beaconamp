@@ -50,7 +50,7 @@ function close() {
   document.querySelector('[data-beaconamp]')?.focus();
 }
 
-function Overlay({ s }) {
+function Overlay({ s, signal }) {
   const rootRef = useRef(null);
   const [awake, setAwake] = useState(true);
   const [failed, setFailed] = useState('');
@@ -99,7 +99,7 @@ function Overlay({ s }) {
     <div ref={rootRef} data-amp-bigvis data-kind={kind} tabIndex={-1} role="dialog" aria-label="BeaconAmp visualizer"
       onKeyDown={onKeyDown} onPointerMove={wake} onPointerDown={wake}
       className="outline-none" style={{ position: 'fixed', inset: 0, zIndex: 20000, background: 'var(--desktop-bg)', cursor: awake ? 'default' : 'none' }}>
-      <LiveWallpaper kind={kind} />
+      <LiveWallpaper kind={kind} signal={signal} />
       <button type="button" data-amp="big-vis-close" aria-label="Close the visualizer (Esc)" title="Close (Esc)" onClick={close}
         className="absolute top-4 right-4 h-9 w-9 grid place-items-center"
         style={{ ...fade, background: 'var(--bg-panel)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm, 4px)' }}>
@@ -134,15 +134,16 @@ function Overlay({ s }) {
   );
 }
 
-export default function AmpBigVis() {
+// signal: optional host signal for when no audio drives the picture (see LiveWallpaper).
+export default function AmpBigVis({ signal } = {}) {
   const s = useAmp();
   const kind = KINDS.includes(s.bigVis) ? s.bigVis : 'milkdrop';
   const dock = s.showVis && s.visDock && s.visDock.isConnected ? s.visDock : null;
   return (
     <>
-      {dock && createPortal(<LiveWallpaper kind={kind} paused={s.bigVisOpen} />, dock)}
-      {s.bigVisOpen && <Overlay s={s} />}
-      {s.visPicker && <VisPicker current={kind} />}
+      {dock && createPortal(<LiveWallpaper kind={kind} signal={signal} paused={s.bigVisOpen} />, dock)}
+      {s.bigVisOpen && <Overlay s={s} signal={signal} />}
+      {s.visPicker && <VisPicker current={kind} signal={signal} />}
     </>
   );
 }
