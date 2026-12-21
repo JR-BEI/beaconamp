@@ -18,7 +18,8 @@ import { Fragment, forwardRef, useCallback, useEffect, useMemo, useRef, useState
 import { createPortal } from 'react-dom';
 import { useAmp, engine } from '../lib/beaconamp/use-amp';
 import { searchStations, linkTitle } from '../lib/beaconamp/client-api';
-import { PICKS, GENRES, EQ_BANDS, EQ_PRESETS, EQ_MIN, EQ_MAX } from '../lib/beaconamp/constants';
+import { GENRES, EQ_BANDS, EQ_PRESETS, EQ_MIN, EQ_MAX } from '../lib/beaconamp/constants';
+import { hostSettings } from '../lib/beaconamp/host';
 import { parseYouTube, parseSpotify } from '../lib/beaconamp/links';
 import { parsePlaylistText, toM3u } from '../lib/beaconamp/playlist-file';
 import { drawText, textWidth, GLYPH_H, GLYPH_W, GAP } from '../lib/beaconamp/pixel-font';
@@ -828,7 +829,8 @@ function PlaylistTab({ s, onAdd }) {
   );
 }
 
-const PICK_ROWS = PICKS.map((p) => ({ name: p.title, url: p.url, bitrate: p.bitrate, tags: p.tags }));
+// The host's starter stations (the public demo's unless configure() set others).
+const pickRows = () => hostSettings().starters.map((p) => ({ name: p.title, url: p.url, bitrate: p.bitrate, tags: p.tags }));
 
 function RadioTab({ s }) {
   const [view, setView] = useState({ mode: 'picks' });
@@ -853,7 +855,7 @@ function RadioTab({ s }) {
 
   const favUrls = useMemo(() => new Set(s.favourites.map((f) => f.url)), [s.favourites]);
   const favRows = useMemo(() => s.favourites.map((f) => ({ name: f.title, url: f.url, bitrate: f.bitrate, tags: f.tags, favicon: f.favicon, hls: f.hls, codec: f.hls ? 'HLS' : undefined })), [s.favourites]);
-  const rows = view.mode === 'picks' ? PICK_ROWS : view.mode === 'favs' ? favRows : view.rows || [];
+  const rows = view.mode === 'picks' ? pickRows() : view.mode === 'favs' ? favRows : view.rows || [];
   const heading = view.mode === 'picks' ? 'Picks' : view.mode === 'favs' ? 'Favourites' : view.label;
 
   const chip = (key, label, onClick, active) => (
