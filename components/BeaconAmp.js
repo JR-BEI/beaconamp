@@ -2060,3 +2060,7 @@ export default function BeaconAmp({ host: hostIn } = {}) {
     </HostContext.Provider>
   );
 }
+
+// Parts a host's own add-on UI can reuse (a host's Spotify account tab, say), so it looks like the
+// player without copying it. `LinkTab` is the paste-a-link tab ('yt' | 'sp').
+export { Frame, ICON, INSET, Icon, LinkTab, Note, SliderRow, Toggle };
