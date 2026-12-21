@@ -1811,7 +1811,7 @@ export default function BeaconAmp() {
           className={h ? 'shrink-0' : 'min-h-0'} style={h ? undefined : { flex: '1 1 0', minHeight: 160 }}>
           {s.bigVis === 'butterchurn' && <PresetBar s={s} />}
           <div className="relative" style={{ height: h ?? undefined, flex: h ? undefined : '1 1 0' }}>
-            <div ref={engine.setVisDock} data-amp-vis-dock onDoubleClick={engine.openBigVis} title="Double-click: full size"
+            <div ref={engine.setVisDock} data-amp-vis-dock
               className="absolute inset-0 overflow-hidden" style={{ ...SUNKEN, background: 'var(--desktop-bg)' }} />
             {s.state === 'stopped' && s.items.length > 0 && <BigPlay s={s} />}
           </div>
