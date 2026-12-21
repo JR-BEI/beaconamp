@@ -5,3 +5,6 @@ qa-out/
 .env*
 *.log
 .DS_Store
+
+# Third-party Winamp skins for local testing only. Never commit these.
+public/skins/test/
