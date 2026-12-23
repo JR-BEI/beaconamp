@@ -1674,12 +1674,14 @@ function usePopout() {
 function BigPlay({ s }) {
   const t = s.items[s.index >= 0 ? s.index : s.sel >= 0 ? s.sel : 0];
   return (
-    <div className="absolute inset-0 grid place-items-center pointer-events-none">
+    // A size container, so the button never outgrows the picture: in a window shrunk to the
+    // visualizer's 48px floor it caps 8px short of the picture's height and width.
+    <div className="absolute inset-0 grid place-items-center pointer-events-none" style={{ containerType: 'size' }}>
       <button type="button" data-amp="big-play" onClick={engine.play} aria-label={`Play ${t?.title || ''}`}
-        className="amp-bevel pointer-events-auto inline-flex items-center gap-3 px-5 h-[52px] font-mono text-[15px] font-bold"
-        style={{ boxShadow: 'var(--shadow-2)' }}>
+        className="amp-bevel pointer-events-auto inline-flex items-center gap-3 px-5 font-mono text-[15px] font-bold overflow-hidden"
+        style={{ boxShadow: 'var(--shadow-2)', height: 'min(52px, calc(100cqh - 8px))', maxWidth: 'calc(100cqw - 8px)' }}>
         <Icon d={ICON.play} size={22} filled />
-        <span className="flex flex-col items-start leading-tight">
+        <span className="flex flex-col items-start leading-tight min-w-0">
           <span>PLAY</span>
           <span className="text-[11px] font-normal max-w-[260px] truncate" style={DIM}>{t?.title}</span>
         </span>
