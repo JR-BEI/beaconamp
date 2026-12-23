@@ -267,7 +267,8 @@ const LCD_VIS_PX = 40;
 // A page that embeds the player passes `host` (see BeaconAmp's props); the parts below read it from
 // here. Without one, the player is the public demo: a page layout, no desktop extras, Spotify by
 // link only.
-//   layout: 'page' | 'window'. 'window' sizes the player for a host window whose body scrolls.
+//   layout: 'page' | 'window'. 'window' fills a host window and shrinks its sections to fit it;
+//     the window's body scrolls only once every section is at its floor.
 //   desktop: true adds the desktop wallpaper's brightness ("Desktop bars") to the O menu.
 //   spotify: an account integration, { Tab, useState, activate, refreshStatus, toggleSaved,
 //     setShuffle, setRepeat, nextRepeat }. Tab replaces the Spotify link tab; useState() → { now,
@@ -1871,6 +1872,11 @@ export default function BeaconAmp({ host: hostIn } = {}) {
   const plFills = s.showPl && !shaded.pl && !isFloating('pl');
   const visH = heightOf('vis') ?? (plFills ? VIS_AUTO_PX : null); // null: fill what's left
   const plH = heightOf('pl');
+  // Window layout: a sized section (dragged, or the visualizer's default beside the playlist) is a
+  // flex basis that gives way when the window is shorter, so the stack shrinks to fit the window,
+  // each section down to its floor, before the window's body has to scroll. Floats keep their size.
+  const fits = host.layout === 'window';
+  const FIT_FLOOR = { vis: 48, pl: 170 };
   // The × goes away with its section, so hand focus back to the panel for its keys.
   const closeSection = (patch) => { engine.setLayout(patch); rootRef.current?.focus({ preventScroll: true }); };
   const onAdd = (k) => {
@@ -1886,14 +1892,18 @@ export default function BeaconAmp({ host: hostIn } = {}) {
     if (id === 'vis') {
       if (!s.showVis) return null;
       const h = fl ? (heightOf('vis') ?? VIS_AUTO_PX) : visH;
+      const give = h && fits && !fl;
       // The docked visualizer: this hands its host to the engine, and the page's AmpBigVis draws
       // into it. Until something plays, a big Play button sits on top (browsers block autoplay).
       return (
         <Section key="vis" {...common} label="VISUALIZER" data-amp-vis-section extra={<VisControls s={s} />}
           onClose={() => closeSection({ showVis: false })} grip={gripFor('vis')}
-          className={h ? 'shrink-0' : 'min-h-0'} style={h ? undefined : { flex: '1 1 0', minHeight: 160 }}>
+          // Giving way, the section stops at its caption (+ preset bar) over the picture's floor:
+          // 18 padding/border, 16 caption, 6 gap; the MilkDrop preset bar adds about 26.
+          className={h && !give ? 'shrink-0' : 'min-h-0'}
+          style={give ? { flex: '0 1 auto', minHeight: FIT_FLOOR.vis + 40 + (s.bigVis === 'butterchurn' ? 26 : 0) } : h ? undefined : { flex: '1 1 0', minHeight: 160 }}>
           {s.bigVis === 'butterchurn' && <PresetBar s={s} />}
-          <div className="relative" style={{ height: h ?? undefined, flex: h ? undefined : '1 1 0' }}>
+          <div className="relative" style={give ? { flex: `0 1 ${h}px`, minHeight: FIT_FLOOR.vis } : { height: h ?? undefined, flex: h ? undefined : '1 1 0' }}>
             <div ref={engine.setVisDock} data-amp-vis-dock
               className="absolute inset-0 overflow-hidden" style={{ ...SUNKEN, background: 'var(--desktop-bg)' }} />
             {s.state === 'stopped' && s.items.length > 0 && <BigPlay s={s} />}
@@ -1911,9 +1921,11 @@ export default function BeaconAmp({ host: hostIn } = {}) {
     }
     if (!s.showPl) return null;
     const h = fl ? (plH ?? 320) : plH;
+    const give = h && fits && !fl;
     return (
-      <Section key="pl" {...common} label="PLAYLIST EDITOR" className={h ? 'shrink-0' : 'min-h-0'} data-amp-pl-section
-        onClose={() => closeSection({ showPl: false })} grip={gripFor('pl')} style={h ? { height: h } : { flex: '1 1 0', minHeight: 170 }}>
+      <Section key="pl" {...common} label="PLAYLIST EDITOR" className={h && !give ? 'shrink-0' : 'min-h-0'} data-amp-pl-section
+        onClose={() => closeSection({ showPl: false })} grip={gripFor('pl')}
+        style={give ? { flex: `0 1 ${h}px`, minHeight: FIT_FLOOR.pl } : h ? { height: h } : { flex: '1 1 0', minHeight: FIT_FLOOR.pl }}>
         <div role="group" aria-label="Playlist editor source" className="flex items-center gap-1 shrink-0">
           {SOURCES.map(([k, label]) => (
             <Bevel key={k} aria-pressed={view === k} className="h-[22px] px-2" onClick={() => setView(k)}>{label}</Bevel>
@@ -1977,10 +1989,11 @@ export default function BeaconAmp({ host: hostIn } = {}) {
     <div ref={rootRef} data-beaconamp data-amp-layout={host.layout} data-amp-skin={ampSkinId} data-amp-skin-linked={s.ampSkinLinked || undefined} tabIndex={-1} onKeyDown={onKeyDown} onPointerDown={host.spotify?.activate} onDragEnter={onDragEnter} onDragLeave={onDragLeave} onDragOver={onDragOver} onDrop={onDrop}
       className="relative flex flex-col gap-1.5 outline-none"
       // Page: taller than the page once sections are dragged big, so the player scrolls inside
-      // itself. Window: the host window's body scrolls; END_PAD keeps the last grip clear of the
-      // window's own resize edge, and until the sections overflow it sits in the body's padding.
+      // itself. Window: the player fills the window and its sections shrink to fit it (`fits`);
+      // only below their floors does the host window's body scroll. END_PAD keeps the last grip
+      // clear of the window's own resize edge, sitting in the body's padding.
       style={windowed
-        ? { ...skinStyle, zoom: s.doubleSize && !classicOn ? 2 : undefined, height: `calc(100% + ${END_PAD}px)`, marginBottom: -END_PAD, maxHeight: s.doubleSize ? 'calc(50vh - 60px)' : 'calc(100vh - 120px)', maxWidth: 1100 }
+        ? { ...skinStyle, zoom: s.doubleSize && !classicOn ? 2 : undefined, height: `calc(100% + ${END_PAD}px)`, marginBottom: -END_PAD, maxHeight: s.doubleSize ? 'calc(50vh - 60px)' : undefined, maxWidth: 1100 }
         : { ...skinStyle, zoom: s.doubleSize && !classicOn ? 2 : undefined, height: '100%', maxHeight: s.doubleSize && !classicOn ? 'calc(50dvh - 24px)' : undefined, maxWidth: 1100, width: '100%', overflowY: 'auto' }}>
       {/* Eject and ADD ▾ open these (the Files source has its own pair). */}
       <input ref={filesRef} data-amp-eject-input type="file" accept="audio/*,.flac,.m4a,.opus" multiple hidden onChange={pickFiles} />
